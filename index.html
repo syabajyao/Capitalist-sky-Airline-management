@@ -15,9 +15,13 @@
     :root {
       --app-w: 100vw;
       --app-h: 100dvh;
-      --hud-h: 68px;
-      --nav-h: 68px;
-      --safe-avail-h: calc(100dvh - 136px);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --hud-h: 72px;
+      --nav-h: 72px;
+      --safe-avail-h: calc(100dvh - 144px);
     }
     html, body {
       font-family: 'Noto Sans JP', sans-serif;
@@ -27,24 +31,47 @@
       height: 100dvh;
       max-width: 100vw;
       max-height: 100dvh;
+      margin: 0;
+      padding: 0;
       overflow: hidden;
       overscroll-behavior: none;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
     }
     #globeCanvas {
       touch-action: none;
+    }
+    /* 全画面表示でもノッチ・ステータスバー・ホームバーに被らないセーフエリア対応 */
+    #topHudBar {
+      padding-top: calc(var(--safe-top) + 6px);
+      padding-left: max(10px, var(--safe-left));
+      padding-right: max(10px, var(--safe-right));
+    }
+    #bottomNavBar {
+      padding-bottom: calc(var(--safe-bottom) + 8px);
+      padding-left: max(6px, var(--safe-left));
+      padding-right: max(6px, var(--safe-right));
+    }
+    #titleScreen {
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 14px);
+      padding-left: max(12px, var(--safe-left));
+      padding-right: max(12px, var(--safe-right));
+    }
+    .safe-modal-backdrop {
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--safe-bottom) + 10px);
+      padding-left: max(10px, var(--safe-left));
+      padding-right: max(10px, var(--safe-right));
     }
     .glass-panel {
       background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(56, 189, 248, 0.28);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-      max-width: calc(var(--app-w) - 16px);
-      max-height: calc(var(--app-h) - 16px);
+      max-width: calc(var(--app-w) - var(--safe-left) - var(--safe-right) - 16px);
+      max-height: calc(var(--app-h) - var(--safe-top) - var(--safe-bottom) - 16px);
     }
     /* 新規路線追加画面：地球儀の空港をタップしやすいよう端寄せ配置 */
     #tabOverlay.add-route-docked {
@@ -54,7 +81,7 @@
     }
     #tabPanel.add-route-docked {
       width: 100% !important;
-      max-width: calc(var(--app-w) - 12px) !important;
+      max-width: calc(var(--app-w) - var(--safe-left) - var(--safe-right) - 12px) !important;
       max-height: min(44dvh, calc(var(--safe-avail-h) - 8px)) !important;
       padding: 0.75rem !important;
     }
@@ -109,7 +136,8 @@
       border-radius: 0.875rem !important;
     }
     body.compact-screen #topHudBar {
-      padding: 0.35rem 0.6rem !important;
+      padding-top: calc(var(--safe-top) + 4px) !important;
+      padding-bottom: 0.35rem !important;
       gap: 0.35rem !important;
     }
     body.compact-screen #hudSecretaryBox {
@@ -145,30 +173,30 @@
   <canvas id="globeCanvas" class="fixed inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
   <!-- トップHUDバー -->
-  <header id="topHudBar" class="fixed top-0 left-0 right-0 z-30 px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/85 backdrop-blur-md border-b border-sky-500/25">
+  <header id="topHudBar" class="fixed top-0 left-0 right-0 z-30 pb-1.5 sm:pb-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/85 backdrop-blur-md border-b border-sky-500/25">
     <!-- 左：タイトル＆日時＆速度 -->
-    <div class="order-1 flex items-center gap-2 sm:gap-3">
-      <div class="flex items-center gap-2">
-        <span class="text-sky-400 text-xl">✈</span>
+    <div class="order-1 flex items-center gap-1.5 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span class="text-sky-400 text-lg sm:text-xl">✈</span>
         <div>
           <div class="flex items-center gap-1.5 leading-none">
-            <span class="text-xs font-black tracking-wider text-sky-400">CAPITALIST SKY</span>
+            <span class="text-[11px] sm:text-xs font-black tracking-wider text-sky-400">CAPITALIST SKY</span>
             <span id="hudCompanyName" class="hidden sm:inline-block text-[11px] font-bold text-amber-300 truncate max-w-[140px]"></span>
           </div>
-          <div id="hudDate" class="text-xs sm:text-sm font-bold text-white mt-0.5">1年目 1月 1日 08:00</div>
+          <div id="hudDate" class="text-[11px] sm:text-sm font-bold text-white mt-0.5">1年目 1月 1日 08:00</div>
         </div>
       </div>
-      <div class="flex items-center bg-slate-900 rounded-lg p-1 border border-slate-700/80 gap-1">
-        <button data-se="sys" onclick="setSimSpeed(0)" id="spd-0" class="px-2 py-1 text-xs rounded font-bold hover:bg-slate-800 text-slate-300">|| 停止</button>
-        <button data-se="sys" onclick="setSimSpeed(1)" id="spd-1" class="px-2 py-1 text-xs rounded font-bold bg-sky-600 text-white">▶ 1x</button>
-        <button data-se="sys" onclick="setSimSpeed(3)" id="spd-3" class="px-2 py-1 text-xs rounded font-bold hover:bg-slate-800 text-slate-300">⏩ 3x</button>
-        <button data-se="sys" onclick="setSimSpeed(10)" id="spd-10" class="px-2 py-1 text-xs rounded font-bold hover:bg-slate-800 text-slate-300">⏭ 10x</button>
+      <div class="flex items-center bg-slate-900 rounded-lg p-0.5 sm:p-1 border border-slate-700/80 gap-0.5 sm:gap-1">
+        <button data-se="sys" onclick="setSimSpeed(0)" id="spd-0" class="px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs rounded font-bold hover:bg-slate-800 text-slate-300">||</button>
+        <button data-se="sys" onclick="setSimSpeed(1)" id="spd-1" class="px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs rounded font-bold bg-sky-600 text-white">▶1x</button>
+        <button data-se="sys" onclick="setSimSpeed(3)" id="spd-3" class="px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs rounded font-bold hover:bg-slate-800 text-slate-300">⏩3x</button>
+        <button data-se="sys" onclick="setSimSpeed(10)" id="spd-10" class="px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs rounded font-bold hover:bg-slate-800 text-slate-300">⏭10x</button>
         <span id="hudSpeedRate" class="hidden sm:inline-block px-1.5 text-[10px] font-bold text-sky-300">1秒=1h</span>
       </div>
     </div>
 
     <!-- 中央：シーズン＆秘書メッセージ -->
-    <div id="hudSecretaryBox" class="order-3 md:order-2 flex items-start sm:items-center gap-2 w-full md:w-auto md:flex-1 md:max-w-2xl md:mx-2">
+    <div id="hudSecretaryBox" class="order-3 md:order-2 flex items-start sm:items-center gap-1.5 sm:gap-2 w-full md:w-auto md:flex-1 md:max-w-2xl md:mx-2">
       <span id="hudSeason" class="shrink-0 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold bg-slate-800 border border-slate-600 text-sky-300 whitespace-nowrap">
         📅 通常期 (需要1.0x)
       </span>
@@ -179,38 +207,38 @@
     </div>
 
     <!-- 右：BGM/SE＆セーブボタン＆所持金＆日次収支 -->
-    <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-3">
+    <div class="order-2 md:order-3 flex items-center gap-1 sm:gap-3">
       <div class="hidden md:flex flex-col items-end">
         <span id="hudDifficultyBadge" class="px-2 py-0.5 rounded-md border text-[10px] font-black bg-emerald-500/20 border-emerald-400 text-emerald-300">難易度: 簡単</span>
       </div>
-      <button data-se="sys" onclick="toggleBgmPanel()" id="hudBgmBtn" title="BGM・効果音ミキサー" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1 transition">
+      <button data-se="sys" onclick="toggleBgmPanel()" id="hudBgmBtn" title="BGM・効果音ミキサー" class="px-2 py-1.5 sm:px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1 transition">
         <span id="hudBgmIcon">🎵</span><span class="hidden sm:inline">BGM/音</span>
       </button>
       <div class="flex flex-col items-end">
-        <button data-se="sys" onclick="openSaveModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center gap-1 transition">
-          <span>💾</span><span>セーブ/ロード</span>
+        <button data-se="sys" onclick="openSaveModal()" class="px-2 py-1.5 sm:px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center gap-1 transition">
+          <span>💾</span><span class="hidden xs:inline sm:inline">保存</span>
         </button>
-        <span id="autoSaveBadge" class="text-[10px] text-emerald-400 font-bold opacity-0 transition-opacity duration-500">💾 オートセーブ完了</span>
+        <span id="autoSaveBadge" class="hidden sm:inline text-[10px] text-emerald-400 font-bold opacity-0 transition-opacity duration-500">💾 オートセーブ完了</span>
       </div>
       <div class="text-right">
-        <div class="text-[10px] text-slate-400">所持金</div>
-        <div id="hudCash" class="text-sm sm:text-base font-black text-amber-400 tracking-tight">1,800万 G</div>
+        <div class="text-[9px] sm:text-[10px] text-slate-400 leading-none">所持金</div>
+        <div id="hudCash" class="text-xs sm:text-base font-black text-amber-400 tracking-tight mt-0.5">1,800万 G</div>
       </div>
-      <div class="text-right border-l border-slate-700 pl-2 sm:pl-3">
-        <div class="text-[10px] text-slate-400">日次純利益</div>
-        <div id="hudDailyProfit" class="text-xs sm:text-sm font-bold text-emerald-400">0 G/日</div>
+      <div class="text-right border-l border-slate-700 pl-1.5 sm:pl-3">
+        <div class="text-[9px] sm:text-[10px] text-slate-400 leading-none">日次純利益</div>
+        <div id="hudDailyProfit" class="text-[11px] sm:text-sm font-bold text-emerald-400 mt-0.5">0 G/日</div>
       </div>
     </div>
   </header>
 
-  <!-- タイトル画面オーバーレイ -->
-  <div id="titleScreen" style="height: var(--app-h); width: var(--app-w);" class="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-[3px] flex flex-col items-center justify-start sm:justify-center p-3 sm:p-4 overflow-y-auto">
+  <!-- タイトル画面オーバーレイ（上端見切れ防止のセーフエリア＆スクロール構成） -->
+  <div id="titleScreen" style="height: var(--app-h); width: var(--app-w);" class="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-[3px] flex flex-col items-center justify-start overflow-y-auto">
     <div class="w-full max-w-xl flex flex-col items-center text-center my-auto py-1">
-      <div class="mb-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs font-bold tracking-widest mb-1.5">
+      <div class="mb-3 sm:mb-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[11px] sm:text-xs font-bold tracking-widest mb-1.5">
           <span>✈</span><span>GLOBAL AIRLINE MANAGEMENT</span>
         </div>
-        <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-100 to-sky-400 drop-shadow-[0_6px_24px_rgba(56,189,248,0.45)]">
+        <h1 class="text-3xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-100 to-sky-400 drop-shadow-[0_6px_24px_rgba(56,189,248,0.45)]">
           CAPITALIST SKY
         </h1>
         <p class="text-xs sm:text-sm text-slate-300 font-medium mt-1">
@@ -249,7 +277,7 @@
       </div>
 
       <!-- 中段：難しさ選択（新規スタート） -->
-      <div class="glass-panel rounded-2xl w-full p-4 sm:p-5 mb-4 text-left">
+      <div class="glass-panel rounded-2xl w-full p-4 sm:p-5 mb-3.5 text-left">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs sm:text-sm font-black text-sky-300 tracking-wider">🎮 難しさを選んで新規スタート</span>
           <span class="text-[11px] text-slate-400">選択すると即開始します</span>
@@ -299,10 +327,10 @@
           <span>▶ 続きから再開する</span>
           <span id="titleContinueMeta" class="text-[11px] font-bold text-sky-100/90 mt-0.5">セーブデータを確認中...</span>
         </button>
-        <button data-se="sys" onclick="toggleBgmPanel()" class="py-3.5 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/45 text-amber-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+        <button data-se="sys" onclick="toggleBgmPanel()" class="py-3 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/45 text-amber-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
           <span>🎵</span><span>BGM/音量</span>
         </button>
-        <button data-se="sys" onclick="openSaveModal()" class="py-3.5 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+        <button data-se="sys" onclick="openSaveModal()" class="py-3 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
           <span>🔑</span><span>データ選択 / 引継コード</span>
         </button>
       </div>
@@ -312,7 +340,7 @@
   <!-- フローティングBGM＆効果音ミキサーパネル（垂れ流し再生対応） -->
   <input type="file" id="bgmFileInput" accept="audio/*" multiple class="hidden" onchange="handleBgmFileSelected(event)" />
   <audio id="customBgmAudio" preload="auto" onended="handleCustomAudioEnded()"></audio>
-  <div id="bgmPanel" style="top: calc(var(--hud-h) + 8px);" class="hidden fixed right-3 z-50 glass-panel rounded-2xl w-80 max-w-[calc(100vw-24px)] p-3.5 space-y-2.5 text-xs">
+  <div id="bgmPanel" style="top: calc(var(--hud-h) + 8px); right: max(12px, var(--safe-right));" class="hidden fixed z-50 glass-panel rounded-2xl w-80 max-w-[calc(100vw-24px)] p-3.5 space-y-2.5 text-xs">
     <div class="flex items-center justify-between border-b border-slate-700 pb-2">
       <div class="flex items-center gap-1.5 font-black text-amber-300">
         <span>🎵</span><span>BGM ＆ 効果音ミキサー</span>
@@ -359,7 +387,7 @@
   </div>
 
   <!-- 右下地球儀ズーム＆操作ガイド -->
-  <div id="globeControlHud" style="bottom: calc(var(--nav-h) + 10px);" class="fixed right-3 z-20 flex flex-col items-end gap-2 pointer-events-none">
+  <div id="globeControlHud" style="bottom: calc(var(--nav-h) + 10px); right: max(12px, var(--safe-right));" class="fixed z-20 flex flex-col items-end gap-2 pointer-events-none">
     <div class="hidden sm:block bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur-md">
       🖱️ ドラッグ: 回転 ｜ ホイール: 拡大(最大16x・8x〜地方空港) ｜ 空港タップ: ハンガー購入・支配権買収
     </div>
@@ -374,11 +402,11 @@
 
   <!-- タブパネルオーバーレイ -->
   <div id="tabOverlay" style="top: var(--hud-h); bottom: var(--nav-h);" class="hidden fixed inset-x-0 z-20 py-2 px-2.5 sm:px-6 flex items-end sm:items-center justify-center pointer-events-none">
-    <div id="tabPanel" style="max-height: calc(var(--safe-avail-h) - 12px); max-width: min(1024px, calc(var(--app-w) - 16px));" class="glass-panel rounded-2xl w-full flex flex-col overflow-hidden p-3.5 sm:p-5 pointer-events-auto shadow-2xl"></div>
+    <div id="tabPanel" style="max-height: calc(var(--safe-avail-h) - 12px); max-width: min(1024px, calc(var(--app-w) - var(--safe-left) - var(--safe-right) - 16px));" class="glass-panel rounded-2xl w-full flex flex-col overflow-hidden p-3.5 sm:p-5 pointer-events-auto shadow-2xl"></div>
   </div>
 
   <!-- 下部6大ナビゲーションタブ -->
-  <nav id="bottomNavBar" class="fixed bottom-0 left-0 right-0 z-30 bg-slate-950/90 backdrop-blur-md border-t border-sky-500/25 px-1.5 sm:px-2 py-2">
+  <nav id="bottomNavBar" class="fixed bottom-0 left-0 right-0 z-30 bg-slate-950/90 backdrop-blur-md border-t border-sky-500/25 pt-2">
     <div class="max-w-4xl mx-auto grid grid-cols-6 gap-1 sm:gap-2">
       <button id="nav-tab-finance" onclick="openTab('finance')" class="py-2 px-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 transition">
         <span class="text-base sm:text-lg">💰</span>
@@ -408,22 +436,22 @@
   </nav>
 
   <!-- 地球儀クリックモーダル（空港詳細・ハンガー購入・支配権買収） -->
-  <div id="mapModal" style="height: var(--app-h); width: var(--app-w);" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-6">
-    <div id="mapModalContent" style="max-height: calc(var(--app-h) - 24px); max-width: min(512px, calc(var(--app-w) - 20px));" class="glass-panel rounded-2xl w-full p-4 sm:p-5 overflow-y-auto"></div>
+  <div id="mapModal" style="height: var(--app-h); width: var(--app-w);" class="safe-modal-backdrop hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center">
+    <div id="mapModalContent" style="max-height: calc(var(--app-h) - var(--safe-top) - var(--safe-bottom) - 24px); max-width: min(512px, calc(var(--app-w) - 20px));" class="glass-panel rounded-2xl w-full p-4 sm:p-5 overflow-y-auto"></div>
   </div>
 
   <!-- ストアモーダル（機体購入・リース・中古市場） -->
-  <div id="storeModal" style="height: var(--app-h); width: var(--app-w);" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-6">
-    <div id="storeModalContent" style="height: min(85vh, calc(var(--app-h) - 24px)); max-height: calc(var(--app-h) - 24px); max-width: min(1024px, calc(var(--app-w) - 20px));" class="glass-panel rounded-2xl w-full p-3.5 sm:p-5 flex flex-col overflow-hidden"></div>
+  <div id="storeModal" style="height: var(--app-h); width: var(--app-w);" class="safe-modal-backdrop hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center">
+    <div id="storeModalContent" style="height: min(85vh, calc(var(--app-h) - var(--safe-top) - var(--safe-bottom) - 24px)); max-height: calc(var(--app-h) - var(--safe-top) - var(--safe-bottom) - 24px); max-width: min(1024px, calc(var(--app-w) - 20px));" class="glass-panel rounded-2xl w-full p-3.5 sm:p-5 flex flex-col overflow-hidden"></div>
   </div>
 
   <!-- セーブ/ロードモーダル -->
-  <div id="saveModal" style="height: var(--app-h); width: var(--app-w);" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-6">
-    <div id="saveModalContent" style="max-height: calc(var(--app-h) - 24px); max-width: min(672px, calc(var(--app-w) - 20px));" class="glass-panel rounded-2xl w-full p-4 sm:p-5 flex flex-col overflow-hidden"></div>
+  <div id="saveModal" style="height: var(--app-h); width: var(--app-w);" class="safe-modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center">
+    <div id="saveModalContent" style="max-height: calc(var(--app-h) - var(--safe-top) - var(--safe-bottom) - 24px); max-width: min(672px, calc(var(--app-w) - 20px));" class="glass-panel rounded-2xl w-full p-4 sm:p-5 flex flex-col overflow-hidden"></div>
   </div>
 
   <!-- トースト通知 -->
-  <div id="toastContainer" style="top: calc(var(--hud-h) + 8px); max-width: min(384px, calc(var(--app-w) - 24px));" class="fixed right-3 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" style="top: calc(var(--hud-h) + 8px); right: max(12px, var(--safe-right)); max-width: min(384px, calc(var(--app-w) - 24px));" class="fixed z-50 flex flex-col gap-2 pointer-events-none"></div>
 
 <script>
 /**
@@ -478,15 +506,15 @@ function ensureAudioContext() {
   }
 }
 
-// 1. システム関連ボタン決定音（透明感ある2音チャイム）
+// 1. システム関連ボタン決定音
 function playSystemClickSe() {
   const ctx = ensureAudioContext();
   if (!ctx || !soundState.seMasterGain || soundState.seVolume <= 0.001) return;
   const now = ctx.currentTime;
 
   const notes = [
-    { freq: 987.77, start: 0, dur: 0.14, gain: 0.24 },     // B5
-    { freq: 1318.51, start: 0.055, dur: 0.24, gain: 0.26 } // E6
+    { freq: 987.77, start: 0, dur: 0.14, gain: 0.24 },
+    { freq: 1318.51, start: 0.055, dur: 0.24, gain: 0.26 }
   ];
   notes.forEach(n => {
     const osc = ctx.createOscillator();
@@ -516,7 +544,7 @@ function playSystemClickSe() {
   });
 }
 
-// 2. 一般ボタン操作音（軽快で歯切れ良いショートUIクリック音）
+// 2. 一般ボタン操作音
 function playUiClickSe() {
   const ctx = ensureAudioContext();
   if (!ctx || !soundState.seMasterGain || soundState.seVolume <= 0.001) return;
@@ -538,7 +566,7 @@ function playUiClickSe() {
   osc.stop(now + 0.065);
 }
 
-// 3. ジェット機上空通過音（重厚なタービン轟音＋ドップラー通過）
+// 3. ジェット機上空通過音
 function playJetPassSe() {
   _suppressNextButtonSe = true;
   const ctx = ensureAudioContext();
@@ -613,7 +641,7 @@ function playJetPassSe() {
   subOsc.stop(now + dur + 0.02);
 }
 
-// 4. プロペラ機上空通過音（ブレード回転パルスの軽快プロペラ通過音）
+// 4. プロペラ機上空通過音
 function playPropPassSe() {
   _suppressNextButtonSe = true;
   const ctx = ensureAudioContext();
@@ -738,10 +766,10 @@ function playWarningAlertSe() {
   const now = ctx.currentTime;
 
   const pulses = [
-    { freq: 880.00, start: 0.00, dur: 0.14 }, // A5
-    { freq: 659.25, start: 0.16, dur: 0.14 }, // E5
-    { freq: 880.00, start: 0.34, dur: 0.14 }, // A5
-    { freq: 659.25, start: 0.50, dur: 0.24 }  // E5
+    { freq: 880.00, start: 0.00, dur: 0.14 },
+    { freq: 659.25, start: 0.16, dur: 0.14 },
+    { freq: 880.00, start: 0.34, dur: 0.14 },
+    { freq: 659.25, start: 0.50, dur: 0.24 }
   ];
 
   pulses.forEach(p => {
@@ -773,7 +801,6 @@ function playWarningAlertSe() {
   });
 }
 
-// 全画面ボタンクリック時の自動SE振り分け
 document.addEventListener('click', (e) => {
   ensureAudioContext();
   if (!soundState.isPlaying && !soundState.userPausedOnce) {
@@ -1024,21 +1051,20 @@ function updateBgmUi() {
   if (seVolText) seVolText.textContent = `${Math.round(soundState.seVolume * 100)}%`;
 }
 
-// BPM128アコースティックギター＆爽やかシンセポップ シームレス垂れ流しBGM
 function startBuiltInSynthBgm() {
   stopBuiltInSynthBgm();
   const ctx = ensureAudioContext();
   if (!ctx || !soundState.bgmMasterGain) return;
 
   const chords = [
-    [196.00, 246.94, 293.66, 392.00], // G
-    [185.00, 220.00, 293.66, 369.99], // D/F#
-    [164.81, 246.94, 293.66, 392.00], // Em7
-    [130.81, 196.00, 293.66, 392.00], // Cadd9
-    [196.00, 246.94, 293.66, 392.00], // G
-    [185.00, 220.00, 293.66, 369.99], // D/F#
-    [130.81, 196.00, 293.66, 392.00], // Cadd9
-    [146.83, 220.00, 293.66, 369.99]  // D
+    [196.00, 246.94, 293.66, 392.00],
+    [185.00, 220.00, 293.66, 369.99],
+    [164.81, 246.94, 293.66, 392.00],
+    [130.81, 196.00, 293.66, 392.00],
+    [196.00, 246.94, 293.66, 392.00],
+    [185.00, 220.00, 293.66, 369.99],
+    [130.81, 196.00, 293.66, 392.00],
+    [146.83, 220.00, 293.66, 369.99]
   ];
 
   const leadMelody = [
@@ -1242,7 +1268,6 @@ const INITIAL_AIRPORTS = [
 ];
 
 const AIRCRAFT_CATALOG = [
-  // 特殊小型・ターボプロップ機（プロペラ通過音対象）
   {
     id: 'dornia228',
     name: 'Dornia 228',
@@ -1307,8 +1332,6 @@ const AIRCRAFT_CATALOG = [
     maint: 115000,
     desc: 'ジェット機に迫る高速巡航性能を備えた高性能プロペラ機。短距離路線で圧倒的な回転率を発揮し、ビジネス客の多い地方幹線でも高い競争力を誇る。'
   },
-
-  // リージョナル・小型ジェット＆ビジネスジェット
   {
     id: 'enbela170',
     name: 'Enbela 170',
@@ -1373,8 +1396,6 @@ const AIRCRAFT_CATALOG = [
     maint: 220000,
     desc: '【全席VIPスイート仕様】超長距離飛行と最高級のプライベート空間を実現したエグゼクティブの象徴。全14席すべてがファーストクラスを上回る超単価スイートで、大陸間直行便の富豪・セレブ層を独占する。'
   },
-
-  // ナローボディ機
   {
     id: 'porev154',
     name: '☭porev154',
@@ -1423,8 +1444,6 @@ const AIRCRAFT_CATALOG = [
     maint: 310000,
     desc: '広い客室幅と静粛性でワンランク上の快適性を提供する人気ナローボディ機。ライバルより少し高い満足度で、出張客や観光客のシェアを引き寄せる。'
   },
-
-  // ワイドボディ機
   {
     id: 'b767',
     name: 'Boeling 767',
@@ -1489,8 +1508,6 @@ const AIRCRAFT_CATALOG = [
     maint: 720000,
     desc: '最新鋭の複合材ボディによる驚異の低燃費と2,500m滑走路への対応力を両立した革命機。あらゆる中・長距離路線で最高水準の利益率を誇る現代のエース。'
   },
-
-  // 大型ワイドボディ機
   {
     id: 'b777',
     name: 'Boeling 777',
@@ -1539,8 +1556,6 @@ const AIRCRAFT_CATALOG = [
     maint: 1220000,
     desc: '特徴的な2階建てコブを持つ「空の女王」こと伝説のジャンボジェット。圧倒的な長距離輸送力と高速巡航性能で、大陸間メガハブ路線に君臨するBoeling社の象徴。'
   },
-
-  // 超大型・超音速旅客機
   {
     id: 'skybus380',
     name: 'Skybus 380',
@@ -2230,6 +2245,8 @@ function createFreshGameState(difficultyId = 'easy', companyName = 'CAPITALIST S
     scheduleSortBy: 'newest',
     garageSearchQuery: '',
     garageFilter: 'all',
+    garageSortBy: 'newest',
+    storeSortBy: 'default',
     selectedRivalId: null,
     usedMarketPool: []
   };
@@ -3273,9 +3290,9 @@ function setSimSpeed(spd) {
     const btn = document.getElementById(`spd-${s}`);
     if (!btn) return;
     if (s === spd) {
-      btn.className = 'px-2 py-1 text-xs rounded font-bold bg-sky-600 text-white';
+      btn.className = 'px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs rounded font-bold bg-sky-600 text-white';
     } else {
-      btn.className = 'px-2 py-1 text-xs rounded font-bold hover:bg-slate-800 text-slate-300';
+      btn.className = 'px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs rounded font-bold hover:bg-slate-800 text-slate-300';
     }
   });
   const rateEl = document.getElementById('hudSpeedRate');
@@ -3311,13 +3328,13 @@ function updateHud() {
   const cashEl = document.getElementById('hudCash');
   if (cashEl) {
     cashEl.textContent = `${formatMoney(state.cash)} G`;
-    cashEl.className = `text-sm sm:text-base font-black tracking-tight ${state.cash < 0 ? 'text-rose-400' : 'text-amber-400'}`;
+    cashEl.className = `text-xs sm:text-base font-black tracking-tight mt-0.5 ${state.cash < 0 ? 'text-rose-400' : 'text-amber-400'}`;
   }
 
   const profEl = document.getElementById('hudDailyProfit');
   if (profEl) {
     profEl.textContent = `${formatMoney(summary.profit, true)} G/日`;
-    profEl.className = `text-xs sm:text-sm font-bold ${summary.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    profEl.className = `text-[11px] sm:text-sm font-bold mt-0.5 ${summary.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
   }
 }
 
@@ -3341,8 +3358,8 @@ let globeAnimTimeSec = 0;
 function updateLayoutMetrics() {
   const hud = document.getElementById('topHudBar');
   const nav = document.getElementById('bottomNavBar');
-  const hudH = hud ? Math.max(56, Math.round(hud.getBoundingClientRect().height)) : 68;
-  const navH = nav ? Math.max(56, Math.round(nav.getBoundingClientRect().height)) : 68;
+  const hudH = hud ? Math.max(56, Math.ceil(hud.getBoundingClientRect().height)) : 72;
+  const navH = nav ? Math.max(56, Math.ceil(nav.getBoundingClientRect().height)) : 72;
   document.documentElement.style.setProperty('--hud-h', `${hudH}px`);
   document.documentElement.style.setProperty('--nav-h', `${navH}px`);
   document.documentElement.style.setProperty('--safe-avail-h', `calc(100dvh - ${hudH + navH}px)`);
@@ -3363,6 +3380,14 @@ function initGlobe() {
   };
   resizeGlobe();
   window.addEventListener('resize', resizeGlobe);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => updateLayoutMetrics());
+    const hud = document.getElementById('topHudBar');
+    const nav = document.getElementById('bottomNavBar');
+    if (hud) ro.observe(hud);
+    if (nav) ro.observe(nav);
+  }
 
   globeCanvas.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -3515,7 +3540,7 @@ function handleGlobeClick(clientX, clientY) {
   const radius = baseRadius * globeZoom;
 
   let closestAp = null;
-  let minDist = 24;
+  let minDist = 26;
 
   state.airports.forEach(ap => {
     if (!isAirportVisibleAtZoom(ap)) return;
@@ -3624,31 +3649,23 @@ function hexToRgba(hex, alpha) {
 }
 
 const WORLD_COASTLINES = [
-  // ユーラシア大陸
   [[-9, 36], [-9, 43], [-2, 48], [2, 51], [8, 54], [10, 58], [5, 61], [15, 68], [28, 71], [40, 67], [55, 70], [70, 72], [95, 76], [120, 73], [145, 70], [170, 66], [178, 62], [162, 56], [156, 51], [142, 53], [135, 44], [129, 35], [122, 40], [122, 31], [114, 22], [108, 16], [104, 2], [98, 16], [92, 22], [85, 20], [78, 8], [72, 20], [67, 25], [56, 26], [48, 30], [43, 13], [35, 31], [36, 36], [26, 40], [24, 37], [16, 38], [13, 44], [5, 43], [-5, 36]],
-  // 日本列島（北海道・本州・九州）
   [[140, 42], [145, 44], [144, 42], [141, 41]],
   [[140, 41], [141, 38], [140, 35], [136, 34], [131, 34], [130, 31], [132, 33], [135, 35], [137, 37], [139, 39]],
-  // 台湾・フィリピン・インドネシア・ニューギニア
   [[120, 22], [122, 25], [121, 22]],
   [[120, 18], [122, 14], [126, 7], [122, 6], [118, 9], [120, 14]],
   [[96, 5], [104, -2], [106, -6], [114, -8], [118, -8], [115, -4], [108, -6], [102, -3], [95, 2]],
   [[110, 1], [117, 6], [118, -2], [111, -3]],
   [[132, -1], [141, -3], [150, -10], [142, -9], [135, -5]],
-  // オーストラリア・ニュージーランド
   [[114, -22], [122, -17], [131, -12], [136, -12], [142, -11], [149, -20], [153, -28], [150, -37], [141, -38], [136, -35], [130, -32], [115, -34], [113, -26]],
   [[172, -35], [178, -38], [174, -41], [167, -46], [171, -43], [174, -39]],
-  // アフリカ大陸・マダガスカル
   [[-6, 35], [10, 37], [12, 33], [25, 32], [32, 31], [43, 12], [51, 11], [41, -2], [40, -15], [35, -25], [28, -33], [18, -34], [15, -26], [12, -6], [9, 4], [2, 6], [-8, 5], [-17, 15], [-16, 21], [-10, 30]],
   [[44, -25], [47, -25], [50, -13], [46, -16]],
-  // イギリス・アイルランド・アイスランド・グリーンランド
   [[-5, 50], [1, 51], [-2, 58], [-6, 57], [-4, 53]],
   [[-10, 52], [-6, 55], [-6, 52]],
   [[-24, 64], [-14, 65], [-18, 66]],
   [[-44, 60], [-22, 70], [-18, 81], [-55, 82], [-68, 76], [-52, 68]],
-  // 北アメリカ大陸
   [[-166, 60], [-162, 70], [-140, 70], [-125, 70], [-95, 72], [-80, 68], [-64, 60], [-55, 52], [-65, 44], [-74, 40], [-81, 25], [-84, 30], [-97, 26], [-96, 19], [-87, 21], [-83, 10], [-78, 8], [-85, 13], [-93, 16], [-105, 20], [-114, 31], [-110, 23], [-117, 33], [-124, 40], [-125, 49], [-138, 59], [-152, 58]],
-  // 南アメリカ大陸
   [[-78, 9], [-72, 12], [-61, 10], [-50, 1], [-35, -6], [-38, -15], [-43, -23], [-53, -33], [-63, -41], [-67, -55], [-74, -52], [-73, -40], [-71, -30], [-71, -18], [-81, -5], [-79, 2]]
 ];
 
@@ -4437,16 +4454,42 @@ function renderScheduleTab(panel) {
   }
 
   const q = (state.scheduleSearchQuery || '').trim().toLowerCase();
-  let list = state.routes.map(rt => ({ rt, m: estimateRouteMetrics(rt) }));
+  const statusFilter = state.scheduleStatusFilter || 'all';
+  const sortBy = state.scheduleSortBy || 'newest';
+
+  let list = state.routes.map((rt, idx) => ({ rt, m: estimateRouteMetrics(rt), idx }));
 
   if (q) {
     list = list.filter(({ rt }) => {
       const a1 = getAirport(rt.origin);
       const a2 = getAirport(rt.dest);
-      const text = `${rt.origin} ${rt.dest} ${a1?.name || ''} ${a2?.name || ''}`.toLowerCase();
+      const assigns = normalizeRouteAssignments(rt);
+      const planeNames = assigns.map(a => {
+        const p = state.fleet.find(x => x.id === a.planeId);
+        return p ? `${p.displayName} ${getModel(p.modelId).name}` : '';
+      }).join(' ');
+      const text = `${rt.origin} ${rt.dest} ${a1?.name || ''} ${a2?.name || ''} ${planeNames}`.toLowerCase();
       return text.includes(q);
     });
   }
+
+  if (statusFilter === 'profit') {
+    list = list.filter(({ m }) => m.valid && m.dailyProfit > 0);
+  } else if (statusFilter === 'deficit') {
+    list = list.filter(({ m }) => !m.valid || m.dailyProfit <= 0);
+  } else if (statusFilter === 'rival') {
+    list = list.filter(({ m }) => m.valid && m.compCount > 0);
+  }
+
+  list.sort((a, b) => {
+    if (sortBy === 'profit_desc') return (b.m.valid ? b.m.dailyProfit : -1e12) - (a.m.valid ? a.m.dailyProfit : -1e12);
+    if (sortBy === 'profit_asc') return (a.m.valid ? a.m.dailyProfit : -1e12) - (b.m.valid ? b.m.dailyProfit : -1e12);
+    if (sortBy === 'load_desc') return (b.m.valid ? b.m.loadFactor : -1) - (a.m.valid ? a.m.loadFactor : -1);
+    if (sortBy === 'load_asc') return (a.m.valid ? a.m.loadFactor : 999) - (b.m.valid ? b.m.loadFactor : 999);
+    if (sortBy === 'rev_desc') return (b.m.valid ? b.m.dailyRevenue : -1) - (a.m.valid ? a.m.dailyRevenue : -1);
+    if (sortBy === 'dist_desc') return (b.m.valid ? b.m.dist : -1) - (a.m.valid ? a.m.dist : -1);
+    return b.idx - a.idx;
+  });
 
   panel.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-700 shrink-0">
@@ -4454,7 +4497,7 @@ function renderScheduleTab(panel) {
         <span class="text-xl">🗓️</span>
         <div>
           <h2 class="text-base sm:text-lg font-black text-white">運航ダイヤ・路線網管理（全${state.routes.length}路線）</h2>
-          <div class="text-[11px] text-slate-400">同一都市ペアへの複数機配備は1路線へ自動統合され、機体ごとに個別設定できます</div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">同一都市ペアへの複数機配備は1路線へ自動統合され、機体ごとに個別設定できます</div>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -4465,20 +4508,39 @@ function renderScheduleTab(panel) {
       </div>
     </div>
 
-    <div class="mt-2.5 mb-2 flex items-center gap-2 shrink-0">
+    <div class="mt-2 mb-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 shrink-0">
       <input id="scheduleSearchInput" type="text" value="${escapeHtml(state.scheduleSearchQuery || '')}"
         oninput="state.scheduleSearchQuery = this.value; renderActiveTab();"
-        placeholder="🔍 空港コード・都市名で路線を検索 (例: HND, 東京, LHR)"
-        class="w-full bg-slate-900/95 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-white" />
+        placeholder="🔍 空港コード・都市名・機材名で検索 (例: HND, 東京)"
+        class="flex-1 bg-slate-900/95 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-white" />
+      <div class="grid grid-cols-2 sm:flex items-center gap-1.5 shrink-0">
+        <select id="scheduleStatusSelect" onchange="state.scheduleStatusFilter = this.value; renderActiveTab();"
+          class="bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200">
+          <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>📋 すべて (${state.routes.length})</option>
+          <option value="profit" ${statusFilter === 'profit' ? 'selected' : ''}>📈 黒字路線のみ</option>
+          <option value="deficit" ${statusFilter === 'deficit' ? 'selected' : ''}>📉 赤字路線のみ</option>
+          <option value="rival" ${statusFilter === 'rival' ? 'selected' : ''}>⚔️ 競合ありのみ</option>
+        </select>
+        <select id="scheduleSortSelect" onchange="state.scheduleSortBy = this.value; renderActiveTab();"
+          class="bg-slate-900 border border-sky-500/45 focus:border-sky-400 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs font-bold text-sky-300">
+          <option value="newest" ${sortBy === 'newest' ? 'selected' : ''}>↕ 並べ替え: 登録順</option>
+          <option value="profit_desc" ${sortBy === 'profit_desc' ? 'selected' : ''}>💰 日次利益が高い順</option>
+          <option value="profit_asc" ${sortBy === 'profit_asc' ? 'selected' : ''}>⚠️ 日次利益が低い順</option>
+          <option value="load_desc" ${sortBy === 'load_desc' ? 'selected' : ''}>💺 搭乗率が高い順</option>
+          <option value="load_asc" ${sortBy === 'load_asc' ? 'selected' : ''}>💺 搭乗率が低い順</option>
+          <option value="rev_desc" ${sortBy === 'rev_desc' ? 'selected' : ''}>💴 売上が高い順</option>
+          <option value="dist_desc" ${sortBy === 'dist_desc' ? 'selected' : ''}>🌐 距離が長い順</option>
+        </select>
+      </div>
     </div>
 
     <div class="overflow-y-auto flex-1 pr-1 space-y-2.5">
       ${list.length === 0 ? `
         <div class="p-8 rounded-2xl bg-slate-900/70 border border-slate-800 text-center space-y-2">
           <div class="text-2xl">🛫</div>
-          <div class="text-sm font-black text-slate-200">運航中の路線がありません</div>
-          <div class="text-xs text-slate-400">「＋ 新規路線開設」から待機機材を使って最初の路線を開設しましょう！</div>
-          <button onclick="openNewRouteAddView()" class="mt-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">新規路線を開設する</button>
+          <div class="text-sm font-black text-slate-200">${state.routes.length === 0 ? '運航中の路線がありません' : '条件に一致する路線がありません'}</div>
+          <div class="text-xs text-slate-400">${state.routes.length === 0 ? '「＋ 新規路線開設」から待機機材を使って最初の路線を開設しましょう！' : '検索キーワードや絞り込み条件を変更してみてください。'}</div>
+          ${state.routes.length === 0 ? `<button onclick="openNewRouteAddView()" class="mt-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">新規路線を開設する</button>` : ''}
         </div>
       ` : list.map(({ rt, m }) => {
         const a1 = getAirport(rt.origin);
@@ -4950,16 +5012,25 @@ function renderGarageTab(panel) {
     .map(a => `${a.code}:${getSafeAirportHangars(a)}枠`)
     .join(' / ');
   const q = (state.garageSearchQuery || '').trim().toLowerCase();
+  const garageSort = state.garageSortBy || 'newest';
 
-  let planes = [...state.fleet];
-  if (state.garageFilter === 'idle') planes = planes.filter(p => !p.assignedRouteId);
-  if (state.garageFilter === 'active') planes = planes.filter(p => !!p.assignedRouteId);
+  let planes = state.fleet.map((p, idx) => ({ p, idx, m: getModel(p.modelId) }));
+  if (state.garageFilter === 'idle') planes = planes.filter(x => !x.p.assignedRouteId);
+  if (state.garageFilter === 'active') planes = planes.filter(x => !!x.p.assignedRouteId);
   if (q) {
-    planes = planes.filter(p => {
-      const m = getModel(p.modelId);
+    planes = planes.filter(({ p, m }) => {
       return `${p.displayName} ${m.name} ${m.size}`.toLowerCase().includes(q);
     });
   }
+
+  planes.sort((a, b) => {
+    if (garageSort === 'range_desc') return b.m.range - a.m.range;
+    if (garageSort === 'cells_desc') return b.m.cells - a.m.cells;
+    if (garageSort === 'speed_desc') return b.m.speed - a.m.speed;
+    if (garageSort === 'age_desc') return (b.p.ageDays || 0) - (a.p.ageDays || 0);
+    if (garageSort === 'age_asc') return (a.p.ageDays || 0) - (b.p.ageDays || 0);
+    return b.idx - a.idx;
+  });
 
   panel.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-700 shrink-0">
@@ -4980,21 +5051,31 @@ function renderGarageTab(panel) {
       </div>
     </div>
 
-    <div class="mt-2.5 mb-2 flex flex-wrap items-center gap-2 shrink-0">
+    <div class="mt-2 mb-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 shrink-0">
       <input id="garageSearchInput" type="text" value="${escapeHtml(state.garageSearchQuery || '')}"
         oninput="state.garageSearchQuery = this.value; renderActiveTab();"
         placeholder="🔍 機材名・機体タイプで検索"
-        class="flex-1 min-w-[160px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white" />
-      <div class="flex gap-1">
-        <button onclick="state.garageFilter='all'; renderActiveTab();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${state.garageFilter === 'all' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300'}">すべて</button>
-        <button onclick="state.garageFilter='idle'; renderActiveTab();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${state.garageFilter === 'idle' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}">待機中</button>
-        <button onclick="state.garageFilter='active'; renderActiveTab();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${state.garageFilter === 'active' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'}">運航中</button>
+        class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white" />
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div class="flex gap-1">
+          <button onclick="state.garageFilter='all'; renderActiveTab();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${state.garageFilter === 'all' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300'}">すべて</button>
+          <button onclick="state.garageFilter='idle'; renderActiveTab();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${state.garageFilter === 'idle' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}">待機中</button>
+          <button onclick="state.garageFilter='active'; renderActiveTab();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${state.garageFilter === 'active' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'}">運航中</button>
+        </div>
+        <select id="garageSortSelect" onchange="state.garageSortBy = this.value; renderActiveTab();"
+          class="flex-1 sm:flex-initial bg-slate-900 border border-sky-500/45 focus:border-sky-400 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs font-bold text-sky-300">
+          <option value="newest" ${garageSort === 'newest' ? 'selected' : ''}>↕ 並べ替え: 導入順</option>
+          <option value="range_desc" ${garageSort === 'range_desc' ? 'selected' : ''}>🌐 航続距離が長い順</option>
+          <option value="cells_desc" ${garageSort === 'cells_desc' ? 'selected' : ''}>💺 座席マスが多い順</option>
+          <option value="speed_desc" ${garageSort === 'speed_desc' ? 'selected' : ''}>⚡ 速度が速い順</option>
+          <option value="age_desc" ${garageSort === 'age_desc' ? 'selected' : ''}>🔧 機齢が古い順</option>
+          <option value="age_asc" ${garageSort === 'age_asc' ? 'selected' : ''}>✨ 機齢が新しい順</option>
+        </select>
       </div>
     </div>
 
     <div class="overflow-y-auto flex-1 pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-      ${planes.map(p => {
-        const m = getModel(p.modelId);
+      ${planes.map(({ p, m }) => {
         const ageInfo = getAircraftAgeInfo(p);
         const rt = p.assignedRouteId ? state.routes.find(r => r.id === p.assignedRouteId) : null;
         const sellPrice = Math.max(200000, Math.round(m.price * Math.max(0.25, 0.72 - ageInfo.ageYears * 0.03)));
@@ -5079,6 +5160,27 @@ function openStoreModal(subTab = currentStoreSubTab) {
 
   const totalHangars = getTotalPlayerHangars();
   const freeHangars = Math.max(0, totalHangars - state.fleet.length);
+  const storeSort = state.storeSortBy || 'default';
+
+  const newCatalogSorted = [...AIRCRAFT_CATALOG].sort((a, b) => {
+    if (storeSort === 'price_asc') return a.price - b.price;
+    if (storeSort === 'price_desc') return b.price - a.price;
+    if (storeSort === 'range_desc') return b.range - a.range;
+    if (storeSort === 'cells_desc') return b.cells - a.cells;
+    if (storeSort === 'speed_desc') return b.speed - a.speed;
+    return 0;
+  });
+
+  const usedPoolSorted = [...state.usedMarketPool].sort((a, b) => {
+    const ma = getModel(a.modelId);
+    const mb = getModel(b.modelId);
+    if (storeSort === 'price_asc') return a.price - b.price;
+    if (storeSort === 'price_desc') return b.price - a.price;
+    if (storeSort === 'range_desc') return mb.range - ma.range;
+    if (storeSort === 'cells_desc') return mb.cells - ma.cells;
+    if (storeSort === 'speed_desc') return mb.speed - ma.speed;
+    return 0;
+  });
 
   content.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-700 shrink-0">
@@ -5093,8 +5195,21 @@ function openStoreModal(subTab = currentStoreSubTab) {
       </div>
     </div>
 
-    <div class="overflow-y-auto flex-1 pr-1 pb-4 mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-      ${currentStoreSubTab === 'new' ? AIRCRAFT_CATALOG.map(m => `
+    <div class="mt-2 flex items-center justify-between gap-2 shrink-0">
+      <span class="text-[11px] text-slate-400">${currentStoreSubTab === 'new' ? `全${newCatalogSorted.length}機種` : `入荷中 ${usedPoolSorted.length}機`}</span>
+      <select onchange="state.storeSortBy = this.value; openStoreModal(currentStoreSubTab);"
+        class="bg-slate-900 border border-sky-500/45 focus:border-sky-400 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs font-bold text-sky-300">
+        <option value="default" ${storeSort === 'default' ? 'selected' : ''}>↕ 並べ替え: おすすめ順</option>
+        <option value="price_asc" ${storeSort === 'price_asc' ? 'selected' : ''}>💴 価格が安い順</option>
+        <option value="price_desc" ${storeSort === 'price_desc' ? 'selected' : ''}>💎 価格が高い順</option>
+        <option value="range_desc" ${storeSort === 'range_desc' ? 'selected' : ''}>🌐 航続距離が長い順</option>
+        <option value="cells_desc" ${storeSort === 'cells_desc' ? 'selected' : ''}>💺 座席マスが多い順</option>
+        <option value="speed_desc" ${storeSort === 'speed_desc' ? 'selected' : ''}>⚡ 速度が速い順</option>
+      </select>
+    </div>
+
+    <div class="overflow-y-auto flex-1 pr-1 pb-4 mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-3">
+      ${currentStoreSubTab === 'new' ? newCatalogSorted.map(m => `
         <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 flex flex-col justify-between gap-2.5">
           <div>
             <div class="flex items-center justify-between gap-2">
@@ -5121,7 +5236,7 @@ function openStoreModal(subTab = currentStoreSubTab) {
             </button>
           </div>
         </div>
-      `).join('') : state.usedMarketPool.map(u => {
+      `).join('') : usedPoolSorted.map(u => {
         const m = getModel(u.modelId);
         return `
           <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/40 flex flex-col justify-between gap-2.5">
