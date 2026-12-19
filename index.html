@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="CAPITALIST SKY" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#020617" />
-  <title>CAPITALIST SKY - 航空会社経営シミュレーション</title>
+<title>CAPITALIST SKY v1.1 - 航空会社経営シミュレーション</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -95,6 +96,16 @@
         max-width: 360px !important;
         max-height: calc(var(--safe-avail-h) - 12px) !important;
         padding: 0.9rem !important;
+      }
+    }
+    #globeControlHud {
+      bottom: calc(var(--nav-h) + 10px);
+      right: max(12px, var(--safe-right));
+    }
+    @media (max-width: 639px) {
+      body.add-route-docked-active #globeControlHud {
+        bottom: calc(var(--nav-h) + var(--docked-panel-h, 44dvh) + 12px) !important;
+        z-index: 25 !important;
       }
     }
     /* 仕切り板式クラス配分コントロール */
@@ -235,8 +246,9 @@
   <div id="titleScreen" style="height: var(--app-h); width: var(--app-w);" class="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-[3px] flex flex-col items-center justify-start overflow-y-auto">
     <div class="w-full max-w-xl flex flex-col items-center text-center my-auto py-1">
       <div class="mb-3 sm:mb-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[11px] sm:text-xs font-bold tracking-widest mb-1.5">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[11px] sm:text-xs font-bold tracking-widest mb-1.5">
           <span>✈</span><span>GLOBAL AIRLINE MANAGEMENT</span>
+          <span class="px-1.5 py-0.5 rounded bg-sky-400/20 border border-sky-300/50 text-sky-200 text-[10px] tracking-normal font-black">v1.1</span>
         </div>
         <h1 class="text-3xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-100 to-sky-400 drop-shadow-[0_6px_24px_rgba(56,189,248,0.45)]">
           CAPITALIST SKY
@@ -282,13 +294,14 @@
           <span class="text-xs sm:text-sm font-black text-sky-300 tracking-wider">🎮 難しさを選んで新規スタート</span>
           <span class="text-[11px] text-slate-400">選択すると即開始します</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button data-se="sys" onclick="startNewGameWithDifficulty('easy')" class="group p-3 rounded-xl bg-slate-900/90 hover:bg-emerald-950/80 border border-slate-700 hover:border-emerald-400 text-left transition shadow-md">
             <div class="flex items-center justify-between mb-1">
               <span class="text-sm font-black text-emerald-400 group-hover:text-emerald-300">🌱 簡単</span>
               <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">入門・快適</span>
             </div>
             <div class="text-[11px] text-slate-300 font-bold">収入 1.25x ／ 支出 0.75x</div>
+            <div class="text-[10px] text-emerald-300/90 mt-0.5">予想利益・搭乗率・シェア表示 ／ 集計待ち なし</div>
             <div class="text-[10px] text-slate-400 mt-0.5">まずは自由に路線網を広げたい方向け</div>
           </button>
 
@@ -298,6 +311,7 @@
               <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">標準バランス</span>
             </div>
             <div class="text-[11px] text-slate-300 font-bold">収入 1.00x ／ 支出 1.00x</div>
+            <div class="text-[10px] text-sky-300/90 mt-0.5">開設前予想はコストのみ ／ 集計待ち なし</div>
             <div class="text-[10px] text-slate-400 mt-0.5">機材選びと路線効率が問われる本格経営</div>
           </button>
 
@@ -307,6 +321,7 @@
               <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">上級者向け</span>
             </div>
             <div class="text-[11px] text-slate-300 font-bold">収入 0.85x ／ 支出 1.19x</div>
+            <div class="text-[10px] text-amber-300/90 mt-0.5">開設前予想はコストのみ ／ 集計待ち 7日間</div>
             <div class="text-[10px] text-slate-400 mt-0.5">高搭乗率の維持と需要分析が重要になる難関</div>
           </button>
 
@@ -316,6 +331,7 @@
               <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">超シビア</span>
             </div>
             <div class="text-[11px] text-slate-300 font-bold">収入 0.75x ／ 支出 1.35x</div>
+            <div class="text-[10px] text-rose-300/90 mt-0.5">開設前予想はコストのみ ／ 集計待ち 30日間</div>
             <div class="text-[10px] text-slate-400 mt-0.5">満席なら黒字・空席が多いと即赤字の極限経営</div>
           </button>
         </div>
@@ -330,8 +346,8 @@
         <button data-se="sys" onclick="toggleBgmPanel()" class="py-3 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/45 text-amber-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
           <span>🎵</span><span>BGM/音量</span>
         </button>
-        <button data-se="sys" onclick="openSaveModal()" class="py-3 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
-          <span>🔑</span><span>データ選択 / 引継コード</span>
+<button data-se="sys" onclick="openSaveModal()" class="py-3 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-sky-500/45 text-sky-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+          <span>☁️</span><span>ワールド / アカウント管理</span>
         </button>
       </div>
     </div>
@@ -387,7 +403,7 @@
   </div>
 
   <!-- 右下地球儀ズーム＆操作ガイド -->
-  <div id="globeControlHud" style="bottom: calc(var(--nav-h) + 10px); right: max(12px, var(--safe-right));" class="fixed z-20 flex flex-col items-end gap-2 pointer-events-none">
+  <div id="globeControlHud" class="fixed z-20 flex flex-col items-end gap-2 pointer-events-none">
     <div class="hidden sm:block bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur-md">
       🖱️ ドラッグ: 回転 ｜ ホイール: 拡大(最大16x・8x〜地方空港) ｜ 空港タップ: ハンガー購入・支配権買収
     </div>
@@ -2015,10 +2031,10 @@ function spawnNewRivalAirline(reason = 'buyout') {
 }
 
 const DIFFICULTY_CONFIGS = {
-  easy: { id: 'easy', label: '簡単', icon: '🌱', revMult: 1.25, costMult: 0.75, badgeClass: 'bg-emerald-500/20 border-emerald-400 text-emerald-300' },
-  normal: { id: 'normal', label: '普通', icon: '✈️', revMult: 1.00, costMult: 1.00, badgeClass: 'bg-sky-500/20 border-sky-400 text-sky-300' },
-  hard: { id: 'hard', label: '難しい', icon: '🔥', revMult: 0.85, costMult: 1.19, badgeClass: 'bg-amber-500/20 border-amber-400 text-amber-300' },
-  genius: { id: 'genius', label: '天才マネージャー用', icon: '👑', revMult: 0.75, costMult: 1.35, badgeClass: 'bg-rose-500/20 border-rose-400 text-rose-300' }
+  easy: { id: 'easy', label: '簡単', icon: '🌱', revMult: 1.25, costMult: 0.75, showForecastProfit: true, aggDays: 0, badgeClass: 'bg-emerald-500/20 border-emerald-400 text-emerald-300' },
+  normal: { id: 'normal', label: '普通', icon: '✈️', revMult: 1.00, costMult: 1.00, showForecastProfit: false, aggDays: 0, badgeClass: 'bg-sky-500/20 border-sky-400 text-sky-300' },
+  hard: { id: 'hard', label: '難しい', icon: '🔥', revMult: 0.85, costMult: 1.19, showForecastProfit: false, aggDays: 7, badgeClass: 'bg-amber-500/20 border-amber-400 text-amber-300' },
+  genius: { id: 'genius', label: '天才マネージャー用', icon: '👑', revMult: 0.75, costMult: 1.35, showForecastProfit: false, aggDays: 30, badgeClass: 'bg-rose-500/20 border-rose-400 text-rose-300' }
 };
 
 const UPGRADE_CATALOG = [
@@ -2208,11 +2224,12 @@ function createFreshGameState(difficultyId = 'easy', companyName = 'CAPITALIST S
     ],
     routes: [],
     upgrades: { pilot: 1, ca: 1, seat: 1, maint: 1, ops: 1 },
-    economy: {
+economy: {
       oilPrice: 80,
       economyIndex: 100,
+      trend: createInitialEconomyTrend(0),
       history: [
-        { dayLabel: '1/1', oilPrice: 80, economyIndex: 100 }
+        { totalDays: 0, dayLabel: '1/1', oilPrice: 80, economyIndex: 100 }
       ],
       newsFeed: [
         {
@@ -2227,6 +2244,8 @@ function createFreshGameState(difficultyId = 'easy', companyName = 'CAPITALIST S
     },
     rumors: [],
     financeHistory: [],
+    chartIntervalFinance: 'day',
+    chartIntervalEconomy: 'day',
     activeTab: null,
     scheduleSubView: 'list',
     selectedRouteId: null,
@@ -2446,6 +2465,8 @@ function normalizeRouteAssignments(route) {
       if (!a.fareTier) a.fareTier = 'std';
       if (!a.caTier) a.caTier = 1;
       if (!a.seatTier) a.seatTier = 1;
+      a.aggDaysLeft = Math.max(0, Math.floor(Number(a.aggDaysLeft) || 0));
+      if (!a.prevMetrics || typeof a.prevMetrics !== 'object') a.prevMetrics = null;
     });
     return route.assignments;
   }
@@ -2456,12 +2477,50 @@ function normalizeRouteAssignments(route) {
       fareTier: route.fareTier || 'std',
       classRatio: route.classRatio ? { ...route.classRatio } : { eco: 80, biz: 15, first: 5 },
       caTier: Number(route.caTier) || 1,
-      seatTier: Number(route.seatTier) || 1
+      seatTier: Number(route.seatTier) || 1,
+      aggDaysLeft: Math.max(0, Math.floor(Number(route.aggDaysLeft) || 0)),
+      prevMetrics: null
     }];
     return route.assignments;
   }
   route.assignments = [];
   return route.assignments;
+}
+
+function isAssignmentAggregating(assign) {
+  return !!(assign && Math.max(0, Math.floor(Number(assign.aggDaysLeft) || 0)) > 0);
+}
+
+function getRouteAggregatingInfo(route) {
+  const assigns = normalizeRouteAssignments(route);
+  let maxDays = 0;
+  assigns.forEach(a => {
+    const d = Math.max(0, Math.floor(Number(a.aggDaysLeft) || 0));
+    if (d > maxDays) maxDays = d;
+  });
+  return { isAggregating: maxDays > 0, daysLeft: maxDays };
+}
+
+function markAssignmentAggregating(route, assign, prevMetrics = null) {
+  if (!assign) return;
+  const aggDays = Math.max(0, Math.floor(Number(getDifficultyConfig().aggDays) || 0));
+  if (aggDays <= 0) {
+    assign.aggDaysLeft = 0;
+    assign.prevMetrics = null;
+    return;
+  }
+  const alreadyAgg = isAssignmentAggregating(assign);
+  if (!alreadyAgg && prevMetrics && prevMetrics.valid) {
+    const sharePct = typeof prevMetrics.playerSharePct === 'number'
+      ? prevMetrics.playerSharePct
+      : (typeof prevMetrics.comp?.playerSharePct === 'number' ? prevMetrics.comp.playerSharePct : 100);
+    assign.prevMetrics = {
+      dailyProfit: Number(prevMetrics.dailyProfit) || 0,
+      loadFactor: Number(prevMetrics.loadFactor) || 0,
+      playerSharePct: sharePct
+    };
+  }
+  assign.aggDaysLeft = aggDays;
 }
 
 function getRouteCompetitionInfo(originCode, destCode, playerPower = 100) {
@@ -2480,22 +2539,34 @@ function getRouteCompetitionInfo(originCode, destCode, playerPower = 100) {
   });
 
   const totalWeight = playerPower + rivalWeights.reduce((acc, x) => acc + x.weight, 0);
-  const playerSharePct = Math.max(5, Math.min(95, Math.round((playerPower / totalWeight) * 100)));
+  const maxPlayerPct = Math.max(5, Math.min(95, 100 - rivalWeights.length));
+  const playerSharePct = Math.max(5, Math.min(maxPlayerPct, Math.round((playerPower / totalWeight) * 100)));
 
-  let remPct = 100 - playerSharePct;
+  const rivalPool = 100 - playerSharePct;
+  const baseEach = rivalPool >= rivalWeights.length ? 1 : 0;
+  const extraPool = rivalPool - baseEach * rivalWeights.length;
   const totalRivalW = rivalWeights.reduce((acc, x) => acc + x.weight, 0) || 1;
-  const breakdown = rivalWeights.map((item, idx) => {
-    const pct = idx === rivalWeights.length - 1
-      ? Math.max(1, remPct)
-      : Math.max(1, Math.round((item.weight / totalRivalW) * (100 - playerSharePct)));
-    remPct -= pct;
-    return {
+
+  const alloc = rivalWeights.map((item, idx) => {
+    const exact = (item.weight / totalRivalW) * extraPool;
+    const floored = Math.floor(exact);
+    return { idx, rival: item.rival, sharePct: baseEach + floored, rem: exact - floored };
+  });
+
+  const leftover = rivalPool - alloc.reduce((acc, x) => acc + x.sharePct, 0);
+  const order = [...alloc].sort((a, b) => b.rem - a.rem);
+  for (let i = 0; i < leftover; i++) {
+    order[i % order.length].sharePct += 1;
+  }
+
+  const breakdown = alloc
+    .sort((a, b) => a.idx - b.idx)
+    .map(item => ({
       id: item.rival.id,
       name: item.rival.name,
       color: item.rival.color,
-      sharePct: pct
-    };
-  });
+      sharePct: item.sharePct
+    }));
 
   return {
     count: competingRivals.length,
@@ -2557,7 +2628,8 @@ function estimateSingleAssignmentMetrics(originCode, destCode, assign, siblingCo
 
   const serviceAppeal = 0.92 + serviceScore * 0.045;
   const fareElasticity = fareTier === 'low' ? 1.24 : (fareTier === 'high' ? 0.80 : 1.0);
-  const compPenalty = comp.count > 0 ? Math.max(0.68, 1 - comp.count * 0.10 * (1.15 - Math.min(0.35, serviceScore * 0.05))) : 1.0;
+  const shareRatio = comp.playerSharePct / 100;
+  const compPenalty = comp.count > 0 ? Math.max(0.40, Math.min(1.0, 0.25 + shareRatio * 0.80)) : 1.0;
 
   const splitDivisor = Math.max(1, Math.pow(siblingCount, 0.72));
 
@@ -2627,7 +2699,7 @@ function estimateSingleAssignmentMetrics(originCode, destCode, assign, siblingCo
   const vipPlaneBonus = (phil.id === 'vip' && model.size === 'VIP専用') ? 0.75 : 1.0;
 
   const fuelCost = (dist * (3.6 + model.cells * 0.048) * dailyLegs) * econ.fuelMult * pilotDisc * philCostMod;
-  const dailyLease = plane && plane.contract === 'lease' ? Math.round((model.lease1Yr * 0.55) / 30) : 0;
+  const dailyLease = 0;
   const aircraftMaintCost = ((model.maint * 0.40) * (0.55 + freq * 0.14) * ageInfo.maintMult * maintDisc * philCostMod * smallPlaneBonus * vipPlaneBonus) + dailyLease;
 
   const sizeFeeScale = Math.pow(Math.max(15, model.cells) / 200, 0.92);
@@ -2754,7 +2826,7 @@ function getDailySummary() {
     if (!p.assignedRouteId) {
       const model = getModel(p.modelId);
       const ageInfo = getAircraftAgeInfo(p);
-      const leaseDaily = p.contract === 'lease' ? Math.round((model.lease1Yr * 0.55) / 30) : 0;
+      const leaseDaily = 0;
       idleMaint += Math.round(((model.maint * 0.40) * 0.30 * ageInfo.maintMult + leaseDaily) * diff.costMult);
     }
   });
@@ -2803,6 +2875,17 @@ function estimateRivalRouteMetrics(rival, originCode, destCode, modelId) {
 
 function processAllRivalsDailyOperations() {
   const activeRivals = state.rivals.filter(r => !r.boughtOut);
+  const diffCfg = getDifficultyConfig();
+  const aggDays = Math.max(0, Math.floor(Number(diffCfg.aggDays) || 0));
+
+  const canModelFlyPair = (model, ap1, ap2) => {
+    if (!model || !ap1 || !ap2 || ap1.code === ap2.code) return false;
+    const dist = calcDistanceKm(ap1, ap2);
+    if (dist > model.range) return false;
+    if (Math.min(ap1.runway, ap2.runway) < model.runway) return false;
+    if (!model.noiseOk && (ap1.noiseStrict || ap2.noiseStrict)) return false;
+    return true;
+  };
 
   activeRivals.forEach(rival => {
     const profile = _buildCpuDecisionProfile(rival);
@@ -2812,12 +2895,32 @@ function processAllRivalsDailyOperations() {
 
     let totalDailyProfit = 0;
     const keptRoutes = [];
+    let aliveCount = rival.activeRoutes.length;
 
     rival.activeRoutes.forEach(rt => {
       const plane = rival.fleet.find(p => p.id === rt.planeId);
-      const modelId = plane ? plane.modelId : (rival.fleetCatalogIds?.[0] || 'b737');
-      const m = estimateRivalRouteMetrics(rival, rt.origin, rt.dest, modelId);
+      if (!plane) {
+        aliveCount = Math.max(0, aliveCount - 1);
+        return;
+      }
+      const model = getModel(plane.modelId);
+      const ap1 = getAirport(rt.origin);
+      const ap2 = getAirport(rt.dest);
+      if (!canModelFlyPair(model, ap1, ap2)) {
+        plane.assignedRouteId = null;
+        aliveCount = Math.max(0, aliveCount - 1);
+        return;
+      }
+
+      const m = estimateRivalRouteMetrics(rival, rt.origin, rt.dest, plane.modelId);
       totalDailyProfit += m.dailyProfit;
+
+      const curAgg = Math.max(0, Math.floor(Number(rt.aggDaysLeft) || 0));
+      if (curAgg > 0) {
+        rt.aggDaysLeft = curAgg - 1;
+        keptRoutes.push(rt);
+        return;
+      }
 
       if (m.dailyProfit < 0) {
         rt.deficitDays = (rt.deficitDays || 0) + 1;
@@ -2825,8 +2928,9 @@ function processAllRivalsDailyOperations() {
         rt.deficitDays = 0;
       }
 
-      if (rt.deficitDays >= profile.cutLossThresholdDays && rival.activeRoutes.length > 1) {
-        if (plane) plane.assignedRouteId = null;
+      if (rt.deficitDays >= profile.cutLossThresholdDays && aliveCount > 1) {
+        plane.assignedRouteId = null;
+        aliveCount -= 1;
       } else {
         keptRoutes.push(rt);
       }
@@ -2843,24 +2947,29 @@ function processAllRivalsDailyOperations() {
       const model = getModel(idlePlane.modelId);
       const originCode = rival.hubs[Math.floor(Math.random() * rival.hubs.length)];
       const ap1 = getAirport(originCode);
-      if (ap1) {
-        const candidates = state.airports.filter(ap2 => {
-          if (ap2.code === ap1.code) return false;
+      if (ap1 && model) {
+        const allValid = state.airports.filter(ap2 => {
           if (rival.activeRoutes.some(r => isSameCityPair(r.origin, r.dest, ap1.code, ap2.code))) return false;
-          const dist = calcDistanceKm(ap1, ap2);
-          if (dist > model.range) return false;
-          if (Math.min(ap1.runway, ap2.runway) < model.runway) return false;
-          if (!model.noiseOk && (ap1.noiseStrict || ap2.noiseStrict)) return false;
-          return true;
+          return canModelFlyPair(model, ap1, ap2);
         });
+        const fitFiltered = model.range >= 3000
+          ? allValid.filter(ap2 => calcDistanceKm(ap1, ap2) >= 400)
+          : allValid;
+        const candidates = fitFiltered.length > 0 ? fitFiltered : allValid;
 
         if (candidates.length > 0) {
-          candidates.sort((a, b) => (b.demand.normal + b.demand.biz) - (a.demand.normal + a.demand.biz));
+          const scoreCandidate = (ap2) => {
+            const distRatio = calcDistanceKm(ap1, ap2) / Math.max(1, model.range);
+            const fitMult = (distRatio >= 0.25 && distRatio <= 0.85) ? 1.25 : 0.85;
+            return (ap2.demand.normal + ap2.demand.biz) * fitMult;
+          };
+          candidates.sort((a, b) => scoreCandidate(b) - scoreCandidate(a));
           const pickRange = Math.max(1, Math.round(candidates.length * (1 - profile.fleetFitAccuracy * 0.8)));
           const destAp = candidates[Math.floor(Math.random() * pickRange)];
 
           const est = estimateRivalRouteMetrics(rival, ap1.code, destAp.code, model.id);
-          const perceivedProfit = est.dailyProfit * (1 + (Math.random() - 0.5) * profile.forecastNoise);
+          const noise = diffCfg.showForecastProfit ? profile.forecastNoise * 0.5 : profile.forecastNoise;
+          const perceivedProfit = est.dailyProfit * (1 + (Math.random() - 0.5) * noise);
           if (perceivedProfit > 0) {
             const newRtId = `${rival.id}_rt_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
             idlePlane.assignedRouteId = newRtId;
@@ -2870,7 +2979,8 @@ function processAllRivalsDailyOperations() {
               dest: destAp.code,
               planeId: idlePlane.id,
               freq: 1,
-              deficitDays: 0
+              deficitDays: 0,
+              aggDaysLeft: aggDays
             });
             rival.routes = rival.activeRoutes.map(r => [r.origin, r.dest]);
 
@@ -2941,13 +3051,34 @@ function processAllRivalsDailyOperations() {
         const ap = getAirport(c);
         if (ap && ap.ownerId === target.id) ap.ownerId = buyer.id;
       });
-      (target.fleet || []).forEach(p => {
-        buyer.fleet.push({ ...p, id: `${buyer.id}_ma_${Date.now()}_${Math.random().toString(36).slice(2, 5)}` });
+      const planeIdMap = new Map();
+      const newPlaneById = new Map();
+      (target.fleet || []).forEach((p, idx) => {
+        const newPlaneId = `${buyer.id}_ma_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
+        const clonedPlane = { ...p, id: newPlaneId, assignedRouteId: null };
+        if (p.id) planeIdMap.set(p.id, newPlaneId);
+        newPlaneById.set(newPlaneId, clonedPlane);
+        buyer.fleet.push(clonedPlane);
       });
-      (target.activeRoutes || []).forEach(rt => {
-        if (!buyer.activeRoutes.some(br => isSameCityPair(br.origin, br.dest, rt.origin, rt.dest))) {
-          buyer.activeRoutes.push({ ...rt, id: `${buyer.id}_mart_${Date.now()}_${Math.random().toString(36).slice(2, 5)}` });
-        }
+      (target.activeRoutes || []).forEach((rt, idx) => {
+        if (buyer.activeRoutes.some(br => isSameCityPair(br.origin, br.dest, rt.origin, rt.dest))) return;
+        const mappedPlaneId = rt.planeId ? (planeIdMap.get(rt.planeId) || null) : null;
+        if (!mappedPlaneId) return;
+        const mappedPlane = newPlaneById.get(mappedPlaneId);
+        if (!mappedPlane || mappedPlane.assignedRouteId) return;
+        const ap1 = getAirport(rt.origin);
+        const ap2 = getAirport(rt.dest);
+        if (!canModelFlyPair(getModel(mappedPlane.modelId), ap1, ap2)) return;
+
+        const newRtId = `${buyer.id}_mart_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
+        mappedPlane.assignedRouteId = newRtId;
+        buyer.activeRoutes.push({
+          ...rt,
+          id: newRtId,
+          planeId: mappedPlaneId,
+          deficitDays: 0,
+          aggDaysLeft: Math.max(Number(rt.aggDaysLeft) || 0, aggDays)
+        });
       });
       buyer.routes = buyer.activeRoutes.map(r => [r.origin, r.dest]);
 
@@ -3141,23 +3272,76 @@ function refreshUsedMarket(notify = false) {
   }
 }
 
+function createInitialEconomyTrend(currentDay = 0) {
+  const startDay = Math.max(0, Math.floor(Number(currentDay) || 0));
+  const oilCycleDays = 90 + Math.floor(Math.random() * 91);
+  const idxCycleDays = 90 + Math.floor(Math.random() * 91);
+  return {
+    oilStartDay: startDay,
+    oilStart: 80,
+    oilTarget: Math.round((66 + Math.random() * 38) * 10) / 10,
+    oilCycleDays,
+    idxStartDay: startDay,
+    idxStart: 100,
+    idxTarget: Math.round((86 + Math.random() * 28) * 10) / 10,
+    idxCycleDays,
+    nextTrendDay: startDay + Math.min(oilCycleDays, idxCycleDays)
+  };
+}
+
 function stepEconomyDaily() {
+  const d = getDateInfo();
   if (!state.economy) {
-    state.economy = { oilPrice: 80, economyIndex: 100, history: [], newsFeed: [] };
+    state.economy = {
+      oilPrice: 80,
+      economyIndex: 100,
+      trend: createInitialEconomyTrend(d.totalDays),
+      history: [],
+      newsFeed: []
+    };
   }
   const econ = state.economy;
-  const d = getDateInfo();
+  if (!Array.isArray(econ.history)) econ.history = [];
+  if (!econ.trend || typeof econ.trend.nextTrendDay !== 'number') {
+    econ.trend = createInitialEconomyTrend(d.totalDays);
+    econ.trend.oilStart = Number(econ.oilPrice) || 80;
+    econ.trend.idxStart = Number(econ.economyIndex) || 100;
+  }
 
-  const oilDrift = (80 - econ.oilPrice) * 0.04 + (Math.random() - 0.5) * 5.2;
-  const idxDrift = (100 - econ.economyIndex) * 0.04 + (Math.random() - 0.5) * 4.5;
+  const tr = econ.trend;
+  if (d.totalDays >= tr.oilStartDay + tr.oilCycleDays) {
+    tr.oilStartDay = d.totalDays;
+    tr.oilStart = econ.oilPrice;
+    tr.oilCycleDays = 90 + Math.floor(Math.random() * 91);
+    tr.oilTarget = Math.round((50 + Math.random() * 82) * 10) / 10;
+  }
+  if (d.totalDays >= tr.idxStartDay + tr.idxCycleDays) {
+    tr.idxStartDay = d.totalDays;
+    tr.idxStart = econ.economyIndex;
+    tr.idxCycleDays = 90 + Math.floor(Math.random() * 91);
+    tr.idxTarget = Math.round((74 + Math.random() * 54) * 10) / 10;
+  }
+  tr.nextTrendDay = Math.min(tr.oilStartDay + tr.oilCycleDays, tr.idxStartDay + tr.idxCycleDays);
 
-  econ.oilPrice = Math.round(Math.max(45, Math.min(145, econ.oilPrice + oilDrift)) * 10) / 10;
-  econ.economyIndex = Math.round(Math.max(70, Math.min(135, econ.economyIndex + idxDrift)) * 10) / 10;
+  const oilProg = Math.max(0, Math.min(1, (d.totalDays - tr.oilStartDay) / Math.max(1, tr.oilCycleDays)));
+  const idxProg = Math.max(0, Math.min(1, (d.totalDays - tr.idxStartDay) / Math.max(1, tr.idxCycleDays)));
+  const oilEase = 0.5 - 0.5 * Math.cos(Math.PI * oilProg);
+  const idxEase = 0.5 - 0.5 * Math.cos(Math.PI * idxProg);
+
+  const oilBase = tr.oilStart + (tr.oilTarget - tr.oilStart) * oilEase;
+  const idxBase = tr.idxStart + (tr.idxTarget - tr.idxStart) * idxEase;
+
+  const nextOil = econ.oilPrice + (oilBase - econ.oilPrice) * 0.25 + (Math.random() - 0.5) * 2.4;
+  const nextIdx = econ.economyIndex + (idxBase - econ.economyIndex) * 0.25 + (Math.random() - 0.5) * 1.8;
+
+  econ.oilPrice = Math.round(Math.max(44, Math.min(148, nextOil)) * 10) / 10;
+  econ.economyIndex = Math.round(Math.max(68, Math.min(138, nextIdx)) * 10) / 10;
 
   const roll = Math.random();
-  if (roll < 0.022) {
-    const spike = Math.round(12 + Math.random() * 10);
+  if (roll < 0.020) {
+    const spike = Math.round(10 + Math.random() * 9);
     econ.oilPrice = Math.min(148, Math.round((econ.oilPrice + spike) * 10) / 10);
+    tr.oilTarget = Math.min(142, Math.round((tr.oilTarget + spike * 0.6) * 10) / 10);
     playWarningAlertSe();
     addEconomicNews(
       'エネルギー',
@@ -3167,9 +3351,10 @@ function stepEconomyDaily() {
       true,
       true
     );
-  } else if (roll < 0.042) {
-    const drop = Math.round(10 + Math.random() * 9);
+  } else if (roll < 0.038) {
+    const drop = Math.round(9 + Math.random() * 8);
     econ.oilPrice = Math.max(44, Math.round((econ.oilPrice - drop) * 10) / 10);
+    tr.oilTarget = Math.max(48, Math.round((tr.oilTarget - drop * 0.6) * 10) / 10);
     playWarningAlertSe();
     addEconomicNews(
       'エネルギー',
@@ -3179,9 +3364,10 @@ function stepEconomyDaily() {
       true,
       true
     );
-  } else if (roll < 0.062) {
-    const boom = Math.round(8 + Math.random() * 7);
+  } else if (roll < 0.056) {
+    const boom = Math.round(7 + Math.random() * 7);
     econ.economyIndex = Math.min(138, Math.round((econ.economyIndex + boom) * 10) / 10);
+    tr.idxTarget = Math.min(132, Math.round((tr.idxTarget + boom * 0.6) * 10) / 10);
     playWarningAlertSe();
     addEconomicNews(
       '世界景気',
@@ -3191,9 +3377,10 @@ function stepEconomyDaily() {
       true,
       true
     );
-  } else if (roll < 0.080) {
-    const slump = Math.round(8 + Math.random() * 7);
+  } else if (roll < 0.072) {
+    const slump = Math.round(7 + Math.random() * 7);
     econ.economyIndex = Math.max(68, Math.round((econ.economyIndex - slump) * 10) / 10);
+    tr.idxTarget = Math.max(72, Math.round((tr.idxTarget - slump * 0.6) * 10) / 10);
     playWarningAlertSe();
     addEconomicNews(
       '世界景気',
@@ -3206,11 +3393,12 @@ function stepEconomyDaily() {
   }
 
   econ.history.push({
+    totalDays: d.totalDays,
     dayLabel: d.chartLabel,
     oilPrice: econ.oilPrice,
     economyIndex: econ.economyIndex
   });
-  if (econ.history.length > 24) {
+  if (econ.history.length > 1440) {
     econ.history.shift();
   }
 }
@@ -3223,14 +3411,39 @@ function advanceOneHour() {
     const summary = getDailySummary();
     state.cash += summary.profit;
 
-    state.financeHistory.push({
+state.financeHistory.push({
+      totalDays: d.totalDays,
       dayLabel: d.chartLabel,
       rev: summary.rev,
       cost: summary.cost,
       profit: summary.profit
     });
-    if (state.financeHistory.length > 30) {
+    if (state.financeHistory.length > 1440) {
       state.financeHistory.shift();
+    }
+
+    const finishedAggRoutes = [];
+    state.routes.forEach(rt => {
+      const assigns = normalizeRouteAssignments(rt);
+      let routeFinished = false;
+      assigns.forEach(a => {
+        if ((Number(a.aggDaysLeft) || 0) > 0) {
+          a.aggDaysLeft = Math.max(0, Math.floor(Number(a.aggDaysLeft)) - 1);
+          if (a.aggDaysLeft === 0) {
+            a.prevMetrics = null;
+            routeFinished = true;
+          }
+        }
+      });
+      if (routeFinished && !assigns.some(a => (Number(a.aggDaysLeft) || 0) > 0)) {
+        finishedAggRoutes.push(`${rt.origin}⇄${rt.dest}`);
+      }
+    });
+    if (finishedAggRoutes.length > 0) {
+      const label = finishedAggRoutes.length <= 2
+        ? finishedAggRoutes.join('・')
+        : `${finishedAggRoutes[0]} ほか${finishedAggRoutes.length - 1}路線`;
+      showToast(`📊 ${label} の集計が完了し、最新データが表示可能になりました！`, 'success');
     }
 
     const expiredIds = [];
@@ -3276,8 +3489,12 @@ function advanceOneHour() {
 
     saveGameToSlot(AUTOSAVE_SLOT_KEY, true);
 
-    if (state.activeTab && !activeClassDrag) {
-      renderActiveTab(false);
+    if (state.activeTab) {
+      if (isPanelFormLocked()) {
+        pendingDailyTabRefresh = true;
+      } else {
+        renderActiveTab(false);
+      }
     }
   }
 
@@ -3331,10 +3548,17 @@ function updateHud() {
     cashEl.className = `text-xs sm:text-base font-black tracking-tight mt-0.5 ${state.cash < 0 ? 'text-rose-400' : 'text-amber-400'}`;
   }
 
-  const profEl = document.getElementById('hudDailyProfit');
+const profEl = document.getElementById('hudDailyProfit');
   if (profEl) {
-    profEl.textContent = `${formatMoney(summary.profit, true)} G/日`;
-    profEl.className = `text-[11px] sm:text-sm font-bold mt-0.5 ${summary.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    const aggRoutes = state.routes.map(rt => getRouteAggregatingInfo(rt)).filter(info => info.isAggregating);
+    if (aggRoutes.length > 0) {
+      const maxDaysLeft = Math.max(...aggRoutes.map(info => info.daysLeft));
+      profEl.textContent = `⏳ 集計中 (残${maxDaysLeft}日)`;
+      profEl.className = 'text-[11px] sm:text-sm font-bold mt-0.5 text-amber-300';
+    } else {
+      profEl.textContent = `${formatMoney(summary.profit, true)} G/日`;
+      profEl.className = `text-[11px] sm:text-sm font-bold mt-0.5 ${summary.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
   }
 }
 
@@ -3669,6 +3893,71 @@ const WORLD_COASTLINES = [
   [[-78, 9], [-72, 12], [-61, 10], [-50, 1], [-35, -6], [-38, -15], [-43, -23], [-53, -33], [-63, -41], [-67, -55], [-74, -52], [-73, -40], [-71, -30], [-71, -18], [-81, -5], [-79, 2]]
 ];
 
+function toGlobeViewVec(lat, lon, phi0, lam0) {
+  const phi = lat * Math.PI / 180;
+  const lam = lon * Math.PI / 180;
+  const dLam = lam - lam0;
+  const cosPhi = Math.cos(phi);
+  return {
+    x: cosPhi * Math.sin(dLam),
+    y: Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * cosPhi * Math.cos(dLam),
+    z: Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * cosPhi * Math.cos(dLam)
+  };
+}
+
+function subdivideSphereRing(vecs, maxStepRad = 0.09) {
+  const out = [];
+  const n = vecs.length;
+  for (let i = 0; i < n; i++) {
+    const a = vecs[i];
+    const b = vecs[(i + 1) % n];
+    const dot = Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+    const angle = Math.acos(dot);
+    const steps = Math.max(1, Math.ceil(angle / maxStepRad));
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      const lx = a.x + (b.x - a.x) * t;
+      const ly = a.y + (b.y - a.y) * t;
+      const lz = a.z + (b.z - a.z) * t;
+      const len = Math.hypot(lx, ly, lz) || 1;
+      out.push({ x: lx / len, y: ly / len, z: lz / len });
+    }
+  }
+  return out;
+}
+
+function clipRingToFrontHemisphere(vecs) {
+  const out = [];
+  const n = vecs.length;
+  if (n < 3) return out;
+  const intersect = (p1, p2) => {
+    const denom = p1.z - p2.z;
+    const t = denom === 0 ? 0.5 : p1.z / denom;
+    const ix = p1.x + (p2.x - p1.x) * t;
+    const iy = p1.y + (p2.y - p1.y) * t;
+    const len = Math.hypot(ix, iy) || 1;
+    return { x: ix / len, y: iy / len, z: 0 };
+  };
+
+  let prev = vecs[n - 1];
+  let prevIn = prev.z >= 0;
+  for (let i = 0; i < n; i++) {
+    const curr = vecs[i];
+    const currIn = curr.z >= 0;
+    if (prevIn && currIn) {
+      out.push({ ...curr, fromHorizon: false });
+    } else if (prevIn && !currIn) {
+      out.push({ ...intersect(prev, curr), fromHorizon: false });
+    } else if (!prevIn && currIn) {
+      out.push({ ...intersect(prev, curr), fromHorizon: true });
+      out.push({ ...curr, fromHorizon: false });
+    }
+    prev = curr;
+    prevIn = currIn;
+  }
+  return out;
+}
+
 function renderGlobeFrame(dtSec) {
   if (!globeCtx) return;
   const w = window.innerWidth;
@@ -3745,23 +4034,53 @@ function renderGlobeFrame(dtSec) {
     globeCtx.stroke();
   }
 
+  const phi0Rad = globeRotLat * Math.PI / 180;
+  const lam0Rad = globeRotLon * Math.PI / 180;
   globeCtx.fillStyle = '#0f293a';
   globeCtx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
   globeCtx.lineWidth = 1.1;
+
   WORLD_COASTLINES.forEach(poly => {
+    const baseVecs = poly.map(([lon, lat]) => toGlobeViewVec(lat, lon, phi0Rad, lam0Rad));
+    const denseVecs = subdivideSphereRing(baseVecs, 0.09);
+    const clipped = clipRingToFrontHemisphere(denseVecs);
+    if (clipped.length < 3) return;
+
+    // 塗りつぶし：裏側を切り落とした区間は地平線の円弧に沿って閉じる
     globeCtx.beginPath();
-    let hasVisible = false;
-    poly.forEach(([lon, lat], idx) => {
-      const p = projectLatLon(lat, lon, cx, cy, radius);
-      if (p.visible) hasVisible = true;
-      if (idx === 0) globeCtx.moveTo(p.x, p.y);
-      else globeCtx.lineTo(p.x, p.y);
-    });
-    if (hasVisible) {
-      globeCtx.closePath();
-      globeCtx.fill();
-      globeCtx.stroke();
+    globeCtx.moveTo(cx + clipped[0].x * radius, cy - clipped[0].y * radius);
+    for (let i = 1; i <= clipped.length; i++) {
+      const prev = clipped[i - 1];
+      const pt = clipped[i % clipped.length];
+      if (pt.fromHorizon) {
+        const a1 = Math.atan2(-prev.y, prev.x);
+        const a2 = Math.atan2(-pt.y, pt.x);
+        let diff = a2 - a1;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const segs = Math.max(2, Math.ceil(Math.abs(diff) / 0.08));
+        for (let s = 1; s <= segs; s++) {
+          const ang = a1 + diff * (s / segs);
+          globeCtx.lineTo(cx + Math.cos(ang) * radius, cy + Math.sin(ang) * radius);
+        }
+      } else {
+        globeCtx.lineTo(cx + pt.x * radius, cy - pt.y * radius);
+      }
     }
+    globeCtx.closePath();
+    globeCtx.fill();
+
+    // 輪郭線：表側の実海岸線区間のみ描画（地平線の偽の線は描かない）
+    globeCtx.beginPath();
+    globeCtx.moveTo(cx + clipped[0].x * radius, cy - clipped[0].y * radius);
+    for (let i = 1; i <= clipped.length; i++) {
+      const pt = clipped[i % clipped.length];
+      const px = cx + pt.x * radius;
+      const py = cy - pt.y * radius;
+      if (pt.fromHorizon) globeCtx.moveTo(px, py);
+      else globeCtx.lineTo(px, py);
+    }
+    globeCtx.stroke();
   });
 
   if (state.showRivalRoutes) {
@@ -4065,13 +4384,19 @@ function startRouteFromAirport(code, role) {
     state.addRouteSelectTarget = 'dest';
   } else {
     state.addRouteDest = code;
-    if (state.addRouteOrigin === code) state.addRouteOrigin = state.homeAirportCode;
-    state.addRouteSelectTarget = 'dest';
+    if (state.addRouteOrigin === code) {
+      state.addRouteOrigin = null;
+      state.addRouteSelectTarget = 'origin';
+    } else {
+      state.addRouteSelectTarget = 'dest';
+    }
   }
   const idlePlane = state.fleet.find(p => !p.assignedRouteId);
   if (idlePlane) state.addRoutePlaneId = idlePlane.id;
   state.scheduleSubView = 'add';
-  openTab('schedule');
+  state.activeTab = 'schedule';
+  updateNavButtonStates();
+  renderActiveTab(true);
 }
 
 /**
@@ -4079,6 +4404,19 @@ function startRouteFromAirport(code, role) {
  * 10. 仕切り板式クラス配分コントロール（ドラッグ操作）
  * ============================================================================
  */
+function getModelByClassTarget(targetId) {
+  if (targetId === 'add') {
+    const p = state.fleet.find(x => x.id === state.addRoutePlaneId);
+    return p ? getModel(p.modelId) : null;
+  }
+  if (targetId.startsWith('rt:')) {
+    const [, , planeId] = targetId.split(':');
+    const p = state.fleet.find(x => x.id === planeId);
+    return p ? getModel(p.modelId) : null;
+  }
+  return null;
+}
+
 function renderClassDividerBar(targetId, ratio, model) {
   if (model && model.size === 'VIP専用') {
     return `
@@ -4089,51 +4427,73 @@ function renderClassDividerBar(targetId, ratio, model) {
     `;
   }
 
-  const eco = Math.max(0, Math.min(100, Math.round(Number(ratio?.eco) ?? 80)));
-  const biz = Math.max(0, Math.min(100 - eco, Math.round(Number(ratio?.biz) ?? 15)));
+  const eco = Math.max(0, Math.min(100, Math.round(Number(ratio?.eco ?? 80))));
+  const biz = Math.max(0, Math.min(100 - eco, Math.round(Number(ratio?.biz ?? 15))));
   const first = Math.max(0, 100 - eco - biz);
   const d1 = eco;
   const d2 = eco + biz;
   const seats = model ? getAircraftClassSeats(model, { eco, biz, first }) : null;
+  const safeId = escapeHtml(targetId);
 
   return `
     <div class="space-y-1.5 select-none">
       <div class="flex items-center justify-between text-[11px] font-bold">
-        <span class="text-sky-300">エコノミー ${eco}%${seats ? ` (${seats.eco}席)` : ''}</span>
-        <span class="text-indigo-300">ビジネス ${biz}%${seats ? ` (${seats.biz}席)` : ''}</span>
-        <span class="text-amber-300">ファースト ${first}%${seats ? ` (${seats.first}席)` : ''}</span>
+        <span id="class-eco-lbl-${safeId}" class="text-sky-300">エコノミー ${eco}%${seats ? ` (${seats.eco}席)` : ''}</span>
+        <span id="class-biz-lbl-${safeId}" class="text-indigo-300">ビジネス ${biz}%${seats ? ` (${seats.biz}席)` : ''}</span>
+        <span id="class-first-lbl-${safeId}" class="text-amber-300">ファースト ${first}%${seats ? ` (${seats.first}席)` : ''}</span>
       </div>
-      <div id="track-${escapeHtml(targetId)}" class="class-divider-track" onpointerdown="onClassTrackPointerDown(event, '${escapeHtml(targetId)}')">
+      <div id="track-${safeId}" class="class-divider-track" onpointerdown="onClassTrackPointerDown(event, '${safeId}')">
         <div class="h-full w-full rounded-[0.6rem] overflow-hidden flex pointer-events-none">
-          <div style="width:${eco}%" class="bg-sky-500/75 flex items-center justify-center text-[10px] font-black text-white overflow-hidden">${eco >= 14 ? 'ECO' : ''}</div>
-          <div style="width:${biz}%" class="bg-indigo-500/80 flex items-center justify-center text-[10px] font-black text-white overflow-hidden">${biz >= 14 ? 'BIZ' : ''}</div>
-          <div style="width:${first}%" class="bg-amber-500/85 flex items-center justify-center text-[10px] font-black text-slate-950 overflow-hidden">${first >= 12 ? '1ST' : ''}</div>
+          <div id="class-eco-seg-${safeId}" style="width:${eco}%" class="bg-sky-500/75 flex items-center justify-center text-[10px] font-black text-white overflow-hidden">${eco >= 14 ? 'ECO' : ''}</div>
+          <div id="class-biz-seg-${safeId}" style="width:${biz}%" class="bg-indigo-500/80 flex items-center justify-center text-[10px] font-black text-white overflow-hidden">${biz >= 14 ? 'BIZ' : ''}</div>
+          <div id="class-first-seg-${safeId}" style="width:${first}%" class="bg-amber-500/85 flex items-center justify-center text-[10px] font-black text-slate-950 overflow-hidden">${first >= 12 ? '1ST' : ''}</div>
         </div>
-        <div style="left:${d1}%" onpointerdown="onClassDividerPointerDown(event, '${escapeHtml(targetId)}', 1)" title="エコノミー／ビジネス仕切り板" class="class-divider-handle"></div>
-        <div style="left:${d2}%" onpointerdown="onClassDividerPointerDown(event, '${escapeHtml(targetId)}', 2)" title="ビジネス／ファースト仕切り板" class="class-divider-handle"></div>
+        <div id="class-h1-${safeId}" style="left:${d1}%; z-index:${d1 >= 100 ? 12 : 10};" onpointerdown="onClassDividerPointerDown(event, '${safeId}', 1)" title="エコノミー／ビジネス仕切り板" class="class-divider-handle"></div>
+        <div id="class-h2-${safeId}" style="left:${d2}%; z-index:${d1 >= 100 ? 10 : 11};" onpointerdown="onClassDividerPointerDown(event, '${safeId}', 2)" title="ビジネス／ファースト仕切り板" class="class-divider-handle"></div>
       </div>
       <div class="text-[10px] text-slate-400">↔ 2枚の白い仕切り板を左右にドラッグして客室レイアウトを調整</div>
     </div>
   `;
 }
 
-function applyClassRatioChange(targetId, eco, biz, first) {
+function setClassRatioDataOnly(targetId, eco, biz, first) {
   if (targetId === 'add') {
     state.addRouteClassRatio = { eco, biz, first };
-    renderActiveTab();
     return;
   }
   if (targetId.startsWith('rt:')) {
     const [, routeId, planeId] = targetId.split(':');
     const rt = state.routes.find(r => r.id === routeId);
     if (!rt) return;
-    const assigns = normalizeRouteAssignments(rt);
-    const item = assigns.find(a => a.planeId === planeId);
-    if (item) {
-      item.classRatio = { eco, biz, first };
-      renderActiveTab();
-    }
+    const item = normalizeRouteAssignments(rt).find(a => a.planeId === planeId);
+    if (item) item.classRatio = { eco, biz, first };
   }
+}
+
+function syncClassDividerDom(targetId, eco, biz, first) {
+  const model = getModelByClassTarget(targetId);
+  const seats = model ? getAircraftClassSeats(model, { eco, biz, first }) : null;
+  const d1 = eco;
+  const d2 = eco + biz;
+
+  const ecoLbl = document.getElementById(`class-eco-lbl-${targetId}`);
+  const bizLbl = document.getElementById(`class-biz-lbl-${targetId}`);
+  const firstLbl = document.getElementById(`class-first-lbl-${targetId}`);
+  if (ecoLbl) ecoLbl.textContent = `エコノミー ${eco}%${seats ? ` (${seats.eco}席)` : ''}`;
+  if (bizLbl) bizLbl.textContent = `ビジネス ${biz}%${seats ? ` (${seats.biz}席)` : ''}`;
+  if (firstLbl) firstLbl.textContent = `ファースト ${first}%${seats ? ` (${seats.first}席)` : ''}`;
+
+  const ecoSeg = document.getElementById(`class-eco-seg-${targetId}`);
+  const bizSeg = document.getElementById(`class-biz-seg-${targetId}`);
+  const firstSeg = document.getElementById(`class-first-seg-${targetId}`);
+  if (ecoSeg) { ecoSeg.style.width = `${eco}%`; ecoSeg.textContent = eco >= 14 ? 'ECO' : ''; }
+  if (bizSeg) { bizSeg.style.width = `${biz}%`; bizSeg.textContent = biz >= 14 ? 'BIZ' : ''; }
+  if (firstSeg) { firstSeg.style.width = `${first}%`; firstSeg.textContent = first >= 12 ? '1ST' : ''; }
+
+  const h1 = document.getElementById(`class-h1-${targetId}`);
+  const h2 = document.getElementById(`class-h2-${targetId}`);
+  if (h1) { h1.style.left = `${d1}%`; h1.style.zIndex = d1 >= 100 ? '12' : '10'; }
+  if (h2) { h2.style.left = `${d2}%`; h2.style.zIndex = d1 >= 100 ? '10' : '11'; }
 }
 
 function getCurrentClassRatioByTarget(targetId) {
@@ -4152,35 +4512,76 @@ function getCurrentClassRatioByTarget(targetId) {
 function onClassDividerPointerDown(e, targetId, dividerIndex) {
   e.stopPropagation();
   e.preventDefault();
-  const track = document.getElementById(`track-${targetId}`);
-  if (!track) return;
-  activeClassDrag = { targetId, dividerIndex, rect: track.getBoundingClientRect() };
+  const cur = getCurrentClassRatioByTarget(targetId);
+  let prevMetrics = null;
+  if (targetId && targetId.startsWith('rt:')) {
+    const [, routeId, planeId] = targetId.split(':');
+    const rt = state.routes.find(r => r.id === routeId);
+    const assigns = rt ? normalizeRouteAssignments(rt) : [];
+    const item = assigns.find(a => a.planeId === planeId);
+    if (rt && item) {
+      prevMetrics = estimateSingleAssignmentMetrics(rt.origin, rt.dest, item, assigns.length);
+    }
+  }
+  activeClassDrag = {
+    targetId,
+    dividerIndex,
+    startRatio: { eco: cur.eco, biz: cur.biz, first: cur.first },
+    prevMetrics
+  };
 }
 
 function onClassTrackPointerDown(e, targetId) {
+  e.preventDefault();
   const track = document.getElementById(`track-${targetId}`);
   if (!track) return;
   const rect = track.getBoundingClientRect();
+  if (rect.width <= 0) return;
   const pct = Math.max(0, Math.min(100, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
   const cur = getCurrentClassRatioByTarget(targetId);
   const d1 = cur.eco;
   const d2 = cur.eco + cur.biz;
   const dividerIndex = Math.abs(pct - d1) <= Math.abs(pct - d2) ? 1 : 2;
-  activeClassDrag = { targetId, dividerIndex, rect };
+  let prevMetrics = null;
+  if (targetId && targetId.startsWith('rt:')) {
+    const [, routeId, planeId] = targetId.split(':');
+    const rt = state.routes.find(r => r.id === routeId);
+    const assigns = rt ? normalizeRouteAssignments(rt) : [];
+    const item = assigns.find(a => a.planeId === planeId);
+    if (rt && item) {
+      prevMetrics = estimateSingleAssignmentMetrics(rt.origin, rt.dest, item, assigns.length);
+    }
+  }
+  activeClassDrag = {
+    targetId,
+    dividerIndex,
+    startRatio: { eco: cur.eco, biz: cur.biz, first: cur.first },
+    prevMetrics
+  };
   handleClassDragMove(e.clientX);
 }
 
 function handleClassDragMove(clientX) {
   if (!activeClassDrag) return;
-  const { targetId, dividerIndex, rect } = activeClassDrag;
-  if (!rect || rect.width <= 0) return;
+  const { targetId } = activeClassDrag;
+  const track = document.getElementById(`track-${targetId}`);
+  if (!track) return;
+  const rect = track.getBoundingClientRect();
+  if (rect.width <= 0) return;
+
   const rawPct = Math.round(((clientX - rect.left) / rect.width) * 100);
   const clamped = Math.max(0, Math.min(100, rawPct));
   const cur = getCurrentClassRatioByTarget(targetId);
   let d1 = cur.eco;
   let d2 = cur.eco + cur.biz;
 
-  if (dividerIndex === 1) {
+  // 2枚が重なっている場合は引っ張る方向で動かす仕切り板を自動切替
+  if (d1 === d2) {
+    if (clamped < d1) activeClassDrag.dividerIndex = 1;
+    else if (clamped > d2) activeClassDrag.dividerIndex = 2;
+  }
+
+  if (activeClassDrag.dividerIndex === 1) {
     d1 = Math.min(clamped, d2);
   } else {
     d2 = Math.max(clamped, d1);
@@ -4188,7 +4589,8 @@ function handleClassDragMove(clientX) {
   const eco = d1;
   const biz = d2 - d1;
   const first = 100 - d2;
-  applyClassRatioChange(targetId, eco, biz, first);
+  setClassRatioDataOnly(targetId, eco, biz, first);
+  syncClassDividerDom(targetId, eco, biz, first);
 }
 
 window.addEventListener('pointermove', (e) => {
@@ -4198,12 +4600,29 @@ window.addEventListener('pointermove', (e) => {
   }
 }, { passive: false });
 
-window.addEventListener('pointerup', () => {
+function finishClassDrag() {
+  if (!activeClassDrag) return;
+  const drag = activeClassDrag;
   activeClassDrag = null;
-});
-window.addEventListener('pointercancel', () => {
-  activeClassDrag = null;
-});
+  if (drag.targetId && drag.targetId.startsWith('rt:')) {
+    const [, routeId, planeId] = drag.targetId.split(':');
+    const rt = state.routes.find(r => r.id === routeId);
+    const assigns = rt ? normalizeRouteAssignments(rt) : [];
+    const item = assigns.find(a => a.planeId === planeId);
+    if (item && drag.startRatio) {
+      const cur = item.classRatio || { eco: 80, biz: 15, first: 5 };
+      const changed = cur.eco !== drag.startRatio.eco || cur.biz !== drag.startRatio.biz || cur.first !== drag.startRatio.first;
+      if (changed) {
+        markAssignmentAggregating(rt, item, drag.prevMetrics || null);
+      }
+    }
+  }
+  if (state.activeTab) {
+    renderActiveTab(false);
+  }
+}
+window.addEventListener('pointerup', finishClassDrag);
+window.addEventListener('pointercancel', finishClassDrag);
 
 /**
  * ============================================================================
@@ -4232,6 +4651,8 @@ function closeTab() {
   }
   const panel = document.getElementById('tabPanel');
   if (panel) panel.classList.remove('add-route-docked');
+  document.body.classList.remove('add-route-docked-active');
+  document.documentElement.style.removeProperty('--docked-panel-h');
   updateNavButtonStates();
 }
 
@@ -4248,6 +4669,74 @@ function updateNavButtonStates() {
   });
 }
 
+let isImeComposing = false;
+let activeSelectInteracting = false;
+let pendingDailyTabRefresh = false;
+
+function isPanelFormLocked() {
+  const panel = document.getElementById('tabPanel');
+  const activeEl = document.activeElement;
+  const isTextFocused = !!(
+    activeEl && panel && panel.contains(activeEl) &&
+    ((activeEl.tagName === 'INPUT' && !['button', 'checkbox', 'radio'].includes(activeEl.type)) || activeEl.tagName === 'TEXTAREA')
+  );
+  return !!(activeClassDrag || isImeComposing || isTextFocused || activeSelectInteracting);
+}
+
+function flushDeferredTabRender() {
+  if (pendingDailyTabRefresh && state.activeTab && !isPanelFormLocked()) {
+    pendingDailyTabRefresh = false;
+    renderActiveTab(false);
+  }
+}
+
+document.addEventListener('compositionstart', () => { isImeComposing = true; });
+document.addEventListener('compositionend', () => {
+  isImeComposing = false;
+  setTimeout(flushDeferredTabRender, 0);
+});
+document.addEventListener('pointerdown', (e) => {
+  const panel = document.getElementById('tabPanel');
+  activeSelectInteracting = !!(panel && panel.contains(e.target) && e.target.tagName === 'SELECT');
+});
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.tagName === 'SELECT') {
+    activeSelectInteracting = false;
+    setTimeout(flushDeferredTabRender, 0);
+  }
+});
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    const panel = document.getElementById('tabPanel');
+    const activeEl = document.activeElement;
+    if (!activeEl || !panel || !panel.contains(activeEl) || activeEl.tagName !== 'SELECT') {
+      activeSelectInteracting = false;
+    }
+    flushDeferredTabRender();
+  }, 50);
+});
+document.addEventListener('keydown', (e) => {
+  const panel = document.getElementById('tabPanel');
+  if (e.key === 'Escape') {
+    activeSelectInteracting = false;
+    setTimeout(flushDeferredTabRender, 0);
+  } else if (panel && panel.contains(e.target) && e.target.tagName === 'SELECT' && ['ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(e.key)) {
+    activeSelectInteracting = true;
+  }
+});
+
+function updateDockedPanelHeightVar() {
+  const panel = document.getElementById('tabPanel');
+  const isAddDocked = state.activeTab === 'schedule' && state.scheduleSubView === 'add';
+  if (isAddDocked && panel) {
+    const h = Math.round(panel.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--docked-panel-h', `${h}px`);
+  } else {
+    document.documentElement.style.removeProperty('--docked-panel-h');
+  }
+}
+window.addEventListener('resize', updateDockedPanelHeightVar);
+
 function renderActiveTab(resetScroll = false) {
   const overlay = document.getElementById('tabOverlay');
   const panel = document.getElementById('tabPanel');
@@ -4255,6 +4744,8 @@ function renderActiveTab(resetScroll = false) {
 
   if (!state.activeTab) {
     overlay.classList.add('hidden');
+    document.body.classList.remove('add-route-docked-active');
+    document.documentElement.style.removeProperty('--docked-panel-h');
     return;
   }
 
@@ -4287,6 +4778,13 @@ function renderActiveTab(resetScroll = false) {
   else if (state.activeTab === 'develop') renderDevelopTab(panel);
   else if (state.activeTab === 'research') renderResearchTab(panel);
   else if (state.activeTab === 'news') renderNewsTab(panel);
+
+  document.body.classList.toggle('add-route-docked-active', isAddDocked);
+  if (isAddDocked) {
+    requestAnimationFrame(updateDockedPanelHeightVar);
+  } else {
+    document.documentElement.style.removeProperty('--docked-panel-h');
+  }
 
   if (!resetScroll && savedScrolls.length > 0) {
     const restoreScrollPositions = () => {
@@ -4325,13 +4823,109 @@ function renderActiveTab(resetScroll = false) {
  * 12. 各タブの描画実装（金・ダイヤ・ガレージ・開発・リサーチ・ニュース）
  * ============================================================================
  */
+function aggregateHistorySeries(rawHistory, interval = 'day', maxBars = 24, mode = 'finance') {
+  const list = Array.isArray(rawHistory) ? rawHistory : [];
+  if (list.length === 0) return [];
+
+  const getBucketKey = (item, idx) => {
+    const hasDays = typeof item.totalDays === 'number' && Number.isFinite(item.totalDays);
+    if (interval === 'day') return `d_${idx}`;
+    if (interval === 'week') {
+      return hasDays ? `w_${Math.floor(item.totalDays / 7)}` : `w_${Math.floor(idx / 7)}`;
+    }
+    if (interval === 'month') {
+      return hasDays ? `m_${Math.floor(item.totalDays / 30)}` : `m_${Math.floor(idx / 30)}`;
+    }
+    if (interval === 'year') {
+      return hasDays ? `y_${Math.floor(item.totalDays / 360)}` : `y_${Math.floor(idx / 360)}`;
+    }
+    return `d_${idx}`;
+  };
+
+  const getBucketLabel = (bucketItems, key) => {
+    const last = bucketItems[bucketItems.length - 1];
+    if (interval === 'day') return String(last.dayLabel || '-');
+    if (interval === 'week') return String(last.dayLabel || '-');
+    if (interval === 'month') {
+      if (typeof last.totalDays === 'number' && Number.isFinite(last.totalDays)) {
+        const y = Math.floor(last.totalDays / 360) + 1;
+        const m = Math.floor((last.totalDays % 360) / 30) + 1;
+        return `${y}y${m}月`;
+      }
+      return String(last.dayLabel || key);
+    }
+    if (interval === 'year') {
+      if (typeof last.totalDays === 'number' && Number.isFinite(last.totalDays)) {
+        return `${Math.floor(last.totalDays / 360) + 1}年目`;
+      }
+      return `${Number(key.slice(2)) + 1}年目`;
+    }
+    return String(last.dayLabel || '-');
+  };
+
+  const buckets = [];
+  let currentKey = null;
+  let currentItems = [];
+
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    if (!item) continue;
+    const key = getBucketKey(item, i);
+    if (key !== currentKey) {
+      if (currentItems.length > 0) buckets.push({ key: currentKey, items: currentItems });
+      currentKey = key;
+      currentItems = [item];
+    } else {
+      currentItems.push(item);
+    }
+  }
+  if (currentItems.length > 0) buckets.push({ key: currentKey, items: currentItems });
+
+  const sliced = buckets.slice(-maxBars);
+  return sliced.map(b => {
+    const label = getBucketLabel(b.items, b.key);
+    if (mode === 'economy') {
+      const cnt = b.items.length || 1;
+      const avgIdx = b.items.reduce((acc, x) => acc + (Number(x.economyIndex) || 0), 0) / cnt;
+      const avgOil = b.items.reduce((acc, x) => acc + (Number(x.oilPrice) || 0), 0) / cnt;
+      return {
+        label,
+        economyIndex: Math.round(avgIdx * 10) / 10,
+        oilPrice: Math.round(avgOil * 10) / 10
+      };
+    }
+    const rev = b.items.reduce((acc, x) => acc + (Number(x.rev) || 0), 0);
+    const cost = b.items.reduce((acc, x) => acc + (Number(x.cost) || 0), 0);
+    const profit = b.items.reduce((acc, x) => acc + (Number(x.profit) || 0), 0);
+    return { label, rev, cost, profit };
+  });
+}
+
+function renderIntervalButtons(stateKey, currentInterval = 'day') {
+  const opts = [
+    { id: 'day', label: '日' },
+    { id: 'week', label: '週' },
+    { id: 'month', label: '月' },
+    { id: 'year', label: '年' }
+  ];
+  return `
+    <div class="inline-flex items-center gap-1">
+      ${opts.map(o => {
+        const active = currentInterval === o.id;
+        return `<button data-se="sys" onclick="state.${stateKey}='${o.id}'; renderActiveTab();" class="px-2 py-0.5 rounded-lg text-[10px] font-black border transition ${active ? 'bg-sky-600 text-white border-sky-400' : 'bg-slate-950 text-slate-300 border-slate-700 hover:bg-slate-800'}">${o.label}</button>`;
+      }).join('')}
+    </div>
+  `;
+}
+
 function renderFinanceTab(panel) {
   const summary = getDailySummary();
   const totalFleetVal = state.fleet.reduce((acc, p) => acc + (p.contract === 'own' ? getModel(p.modelId).price * 0.8 : 0), 0);
   const ownedAirportsCount = state.airports.filter(a => a.isPrivate || a.ownerId === 'player').length;
   const totalHangars = getTotalPlayerHangars();
 
-  const hist = state.financeHistory.slice(-14);
+  const financeInterval = state.chartIntervalFinance || 'day';
+  const hist = aggregateHistorySeries(state.financeHistory || [], financeInterval, 24, 'finance');
   const maxAbs = Math.max(100000, ...hist.map(h => Math.max(h.rev, h.cost, Math.abs(h.profit))));
 
   panel.innerHTML = `
@@ -4386,23 +4980,28 @@ function renderFinanceTab(panel) {
         </div>
       </div>
 
-      <div class="p-3.5 rounded-xl bg-slate-900/85 border border-slate-700">
-        <div class="text-xs font-black text-slate-200 mb-2">📈 直近の日次収支推移（売上 vs 経費）</div>
+      <div class="p-3.5 rounded-xl bg-slate-900/85 border border-slate-700 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="text-xs font-black text-slate-200">📈 収支推移（売上 vs 経費 ／ 最大24本）</div>
+          ${renderIntervalButtons('chartIntervalFinance', financeInterval)}
+        </div>
         ${hist.length === 0 ? `<div class="text-xs text-slate-400 py-4 text-center">まだ日次決算データがありません（1日経過で記録されます）</div>` : `
-          <div class="grid grid-cols-7 sm:grid-cols-14 gap-1.5 items-end h-28 pt-2">
-            ${hist.map(item => {
-              const revH = Math.max(6, Math.round((item.rev / maxAbs) * 84));
-              const costH = Math.max(6, Math.round((item.cost / maxAbs) * 84));
-              return `
-                <div class="flex flex-col items-center gap-1" title="${item.dayLabel}: 売上 ${formatMoney(item.rev)} / 経費 ${formatMoney(item.cost)}">
-                  <div class="flex items-end gap-0.5 h-22">
-                    <div style="height:${revH}px" class="w-1.5 sm:w-2 bg-sky-400 rounded-t"></div>
-                    <div style="height:${costH}px" class="w-1.5 sm:w-2 bg-rose-400 rounded-t"></div>
+          <div class="overflow-x-auto pb-1">
+            <div class="flex items-end gap-1.5 min-w-fit pt-1">
+              ${hist.map(item => {
+                const revH = Math.max(6, Math.round((item.rev / maxAbs) * 84));
+                const costH = Math.max(6, Math.round((item.cost / maxAbs) * 84));
+                return `
+                  <div class="flex flex-col items-center shrink-0 w-7" title="${escapeHtml(item.label)}: 売上 ${formatMoney(item.rev)} / 経費 ${formatMoney(item.cost)} / 純利益 ${formatMoney(item.profit, true)}">
+                    <div class="flex items-end gap-0.5 h-[88px]">
+                      <div style="height:${revH}px" class="w-2 bg-sky-400 rounded-t"></div>
+                      <div style="height:${costH}px" class="w-2 bg-rose-400 rounded-t"></div>
+                    </div>
+                    <span class="text-[8px] text-slate-400 mt-1 whitespace-nowrap">${escapeHtml(item.label)}</span>
                   </div>
-                  <span class="text-[9px] text-slate-400">${escapeHtml(item.dayLabel)}</span>
-                </div>
-              `;
-            }).join('')}
+                `;
+              }).join('')}
+            </div>
           </div>
         `}
       </div>
@@ -4453,11 +5052,17 @@ function renderScheduleTab(panel) {
     state.scheduleSubView = 'list';
   }
 
+  const diffCfg = getDifficultyConfig();
   const q = (state.scheduleSearchQuery || '').trim().toLowerCase();
   const statusFilter = state.scheduleStatusFilter || 'all';
   const sortBy = state.scheduleSortBy || 'newest';
 
-  let list = state.routes.map((rt, idx) => ({ rt, m: estimateRouteMetrics(rt), idx }));
+  let list = state.routes.map((rt, idx) => ({
+    rt,
+    m: estimateRouteMetrics(rt),
+    aggInfo: getRouteAggregatingInfo(rt),
+    idx
+  }));
 
   if (q) {
     list = list.filter(({ rt }) => {
@@ -4473,15 +5078,25 @@ function renderScheduleTab(panel) {
     });
   }
 
-  if (statusFilter === 'profit') {
-    list = list.filter(({ m }) => m.valid && m.dailyProfit > 0);
+  if (statusFilter === 'aggregating') {
+    list = list.filter(({ aggInfo }) => aggInfo.isAggregating);
+  } else if (statusFilter === 'profit') {
+    list = list.filter(({ m, aggInfo }) => !aggInfo.isAggregating && m.valid && m.dailyProfit > 0);
   } else if (statusFilter === 'deficit') {
-    list = list.filter(({ m }) => !m.valid || m.dailyProfit <= 0);
+    list = list.filter(({ m, aggInfo }) => !aggInfo.isAggregating && (!m.valid || m.dailyProfit <= 0));
   } else if (statusFilter === 'rival') {
     list = list.filter(({ m }) => m.valid && m.compCount > 0);
   }
 
   list.sort((a, b) => {
+    if (['profit_desc', 'profit_asc', 'load_desc', 'load_asc', 'rev_desc'].includes(sortBy)) {
+      if (a.aggInfo.isAggregating !== b.aggInfo.isAggregating) {
+        return a.aggInfo.isAggregating ? 1 : -1;
+      }
+      if (a.aggInfo.isAggregating && b.aggInfo.isAggregating) {
+        return b.idx - a.idx;
+      }
+    }
     if (sortBy === 'profit_desc') return (b.m.valid ? b.m.dailyProfit : -1e12) - (a.m.valid ? a.m.dailyProfit : -1e12);
     if (sortBy === 'profit_asc') return (a.m.valid ? a.m.dailyProfit : -1e12) - (b.m.valid ? b.m.dailyProfit : -1e12);
     if (sortBy === 'load_desc') return (b.m.valid ? b.m.loadFactor : -1) - (a.m.valid ? a.m.loadFactor : -1);
@@ -4510,13 +5125,16 @@ function renderScheduleTab(panel) {
 
     <div class="mt-2 mb-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 shrink-0">
       <input id="scheduleSearchInput" type="text" value="${escapeHtml(state.scheduleSearchQuery || '')}"
-        oninput="state.scheduleSearchQuery = this.value; renderActiveTab();"
+        oncompositionstart="isImeComposing = true;"
+        oncompositionend="isImeComposing = false; state.scheduleSearchQuery = this.value; renderActiveTab();"
+        oninput="state.scheduleSearchQuery = this.value; if (!isImeComposing && !(event && event.isComposing)) renderActiveTab();"
         placeholder="🔍 空港コード・都市名・機材名で検索 (例: HND, 東京)"
         class="flex-1 bg-slate-900/95 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-white" />
       <div class="grid grid-cols-2 sm:flex items-center gap-1.5 shrink-0">
         <select id="scheduleStatusSelect" onchange="state.scheduleStatusFilter = this.value; renderActiveTab();"
           class="bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200">
           <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>📋 すべて (${state.routes.length})</option>
+          ${diffCfg.aggDays > 0 || statusFilter === 'aggregating' ? `<option value="aggregating" ${statusFilter === 'aggregating' ? 'selected' : ''}>⏳ 集計中のみ</option>` : ''}
           <option value="profit" ${statusFilter === 'profit' ? 'selected' : ''}>📈 黒字路線のみ</option>
           <option value="deficit" ${statusFilter === 'deficit' ? 'selected' : ''}>📉 赤字路線のみ</option>
           <option value="rival" ${statusFilter === 'rival' ? 'selected' : ''}>⚔️ 競合ありのみ</option>
@@ -4542,7 +5160,7 @@ function renderScheduleTab(panel) {
           <div class="text-xs text-slate-400">${state.routes.length === 0 ? '「＋ 新規路線開設」から待機機材を使って最初の路線を開設しましょう！' : '検索キーワードや絞り込み条件を変更してみてください。'}</div>
           ${state.routes.length === 0 ? `<button onclick="openNewRouteAddView()" class="mt-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">新規路線を開設する</button>` : ''}
         </div>
-      ` : list.map(({ rt, m }) => {
+      ` : list.map(({ rt, m, aggInfo }) => {
         const a1 = getAirport(rt.origin);
         const a2 = getAirport(rt.dest);
         const assigns = normalizeRouteAssignments(rt);
@@ -4557,7 +5175,7 @@ function renderScheduleTab(panel) {
         ).join(' ') : '';
 
         return `
-          <div onclick="playUiClickSe(); openRouteDetail('${rt.id}')" class="p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800/95 border ${hasComp ? 'border-rose-500/45' : 'border-slate-700'} cursor-pointer transition">
+          <div onclick="playUiClickSe(); openRouteDetail('${rt.id}')" class="p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800/95 border ${aggInfo.isAggregating ? 'border-amber-500/45' : (hasComp ? 'border-rose-500/45' : 'border-slate-700')} cursor-pointer transition">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
                 ${hasComp ? `<span title="ライバル競合路線" class="text-base">⚔️</span>` : `<span class="text-sky-400 text-sm">✈️</span>`}
@@ -4566,29 +5184,42 @@ function renderScheduleTab(panel) {
                 <span class="text-[11px] text-slate-400">${m.valid ? m.dist.toLocaleString() : '-'}km</span>
               </div>
               <div class="text-right">
-                <span class="text-sm font-black ${m.valid && m.dailyProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-                  ${m.valid ? `${formatMoney(m.dailyProfit, true)} G/日` : '運航停止中'}
-                </span>
+                ${aggInfo.isAggregating ? `
+                  <span class="text-xs font-black text-amber-300">⏳ 集計中（残${aggInfo.daysLeft}日）</span>
+                ` : `
+                  <span class="text-sm font-black ${m.valid && m.dailyProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                    ${m.valid ? `${formatMoney(m.dailyProfit, true)} G/日` : '運航停止中'}
+                  </span>
+                `}
               </div>
             </div>
 
             <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <div class="text-slate-300 truncate max-w-md">配備機材: <span class="font-bold text-amber-200">${escapeHtml(planeNames)}</span></div>
-              ${m.valid ? `
+              ${m.valid ? (aggInfo.isAggregating ? `
+                <div class="flex items-center gap-2.5 text-slate-300">
+                  <span>予想コスト <b class="text-rose-300">-${formatMoney(m.dailyCost)}G/日</b></span>
+                  <span class="text-amber-300/90 text-[10px]">搭乗率・売上は集計後に表示</span>
+                </div>
+              ` : `
                 <div class="flex items-center gap-2.5 text-slate-300">
                   <span>搭乗率 <b class="${m.loadFactor >= 75 ? 'text-emerald-300' : 'text-amber-300'}">${m.loadFactor}%</b> (${m.totalPax}/${m.totalCap}席)</span>
                   <span>売上 <b>${formatMoney(m.dailyRevenue)}G</b></span>
                 </div>
-              ` : ''}
+              `) : ''}
             </div>
 
-            ${hasComp ? `
+            ${hasComp ? (aggInfo.isAggregating ? `
+              <div class="mt-2 pt-1.5 border-t border-slate-800 flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span class="text-amber-300 font-black">⚔️ 競合あり（集計中のためシェア非表示）</span>
+              </div>
+            ` : `
               <div class="mt-2 pt-1.5 border-t border-slate-800 flex flex-wrap items-center gap-1.5 text-[10px]">
                 <span class="text-rose-300 font-black">⚔️ 競合シェア:</span>
                 <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400 text-sky-200 font-black">自社 ${m.playerSharePct}%</span>
                 ${compBadges}
               </div>
-            ` : ''}
+            `) : ''}
           </div>
         `;
       }).join('')}
@@ -4632,6 +5263,12 @@ function renderScheduleAddView(panel) {
         seatTier: state.addRouteSeatTier
       })
     : { valid: false, error: 'マップの空港をタップして出発地・到着地を選択してください' };
+
+  const maxFreqOpt = preview.valid ? preview.maxFreqPerDay : 4;
+  if (preview.valid) {
+    state.addRouteFreq = Math.max(1, Math.min(preview.maxFreqPerDay, Number(state.addRouteFreq) || 1));
+  }
+  const selectedFreq = Math.max(1, Math.min(maxFreqOpt, Number(state.addRouteFreq) || 1));
 
   const maxCa = getMaxCaTier();
   const maxSeat = getMaxSeatTier();
@@ -4687,8 +5324,8 @@ function renderScheduleAddView(panel) {
           <label class="block text-[10px] font-bold text-slate-300 mb-1">🔄 1日の折り返し往復数</label>
           <select onchange="state.addRouteFreq=Number(this.value); renderActiveTab();"
             class="w-full bg-slate-900 border border-slate-600 rounded-xl px-2 py-1.5 text-xs font-bold text-white">
-            ${Array.from({ length: preview.valid ? preview.maxFreqPerDay : 4 }, (_, i) => i + 1).map(n =>
-              `<option value="${n}" ${(state.addRouteFreq || 1) === n ? 'selected' : ''}>${n} 往復/日</option>`
+            ${Array.from({ length: maxFreqOpt }, (_, i) => i + 1).map(n =>
+              `<option value="${n}" ${selectedFreq === n ? 'selected' : ''}>${n} 往復/日</option>`
             ).join('')}
           </select>
         </div>
@@ -4729,20 +5366,45 @@ function renderScheduleAddView(panel) {
       </div>
 
       ${preview.valid ? `
-        <div class="p-2.5 rounded-xl bg-slate-900/95 border ${preview.dailyProfit >= 0 ? 'border-emerald-500/40' : 'border-rose-500/40'} space-y-1">
-          <div class="flex justify-between text-[11px]">
-            <span class="text-slate-400">距離 ${preview.dist.toLocaleString()}km / 予想搭乗率</span>
-            <span class="font-black text-sky-300">${preview.loadFactor}% (${preview.totalPax}/${preview.totalCap}席)</span>
+${getDifficultyConfig().showForecastProfit ? `
+          <div class="p-2.5 rounded-xl bg-slate-900/95 border ${preview.dailyProfit >= 0 ? 'border-emerald-500/40' : 'border-rose-500/40'} space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-400">距離 ${preview.dist.toLocaleString()}km / 予想搭乗率</span>
+              <span class="font-black text-sky-300">${preview.loadFactor}% (${preview.totalPax}/${preview.totalCap}席)</span>
+            </div>
+            ${preview.compCount > 0 ? `
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-400">予想自社シェア（競合 ${preview.compCount}社）</span>
+                <span class="font-black text-amber-300">${preview.playerSharePct}%</span>
+              </div>
+            ` : ''}
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-400">予想売上 / 予想コスト</span>
+              <span class="text-slate-200">+${formatMoney(preview.dailyRevenue)} / -${formatMoney(preview.dailyCost)} G</span>
+            </div>
+            <div class="flex justify-between text-xs pt-1 border-t border-slate-800">
+              <span class="font-bold text-slate-300">この機体の予想日次利益</span>
+              <span class="font-black ${preview.dailyProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(preview.dailyProfit, true)} G/日</span>
+            </div>
           </div>
-          <div class="flex justify-between text-[11px]">
-            <span class="text-slate-400">予想売上 / 経費</span>
-            <span class="text-slate-200">+${formatMoney(preview.dailyRevenue)} / -${formatMoney(preview.dailyCost)} G</span>
+        ` : `
+          <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-700 space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-400">路線距離</span>
+              <span class="font-black text-slate-200">${preview.dist.toLocaleString()} km</span>
+            </div>
+            <div class="flex justify-between text-xs pt-1 border-t border-slate-800">
+              <span class="font-bold text-slate-300">予想コスト（経費計）</span>
+              <span class="font-black text-rose-400">-${formatMoney(preview.dailyCost)} G/日</span>
+            </div>
+            <div class="text-[10px] text-slate-400">
+              経費内訳: 燃料 -${formatMoney(preview.fuelCost)}G ／ 維持 -${formatMoney(preview.maintCost)}G ／ 着陸料 -${formatMoney(preview.landingCost)}G ／ サービス -${formatMoney(preview.serviceMaintCost)}G
+            </div>
+            <div class="text-[10px] text-amber-300/90 pt-0.5">
+              ※難易度ルールにより開設前の予想利益・搭乗率・シェア率は非表示です
+            </div>
           </div>
-          <div class="flex justify-between text-xs pt-1 border-t border-slate-800">
-            <span class="font-bold text-slate-300">この機体の予想日次利益</span>
-            <span class="font-black ${preview.dailyProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatMoney(preview.dailyProfit, true)} G/日</span>
-          </div>
-        </div>
+        `}
         <button onclick="confirmAddRoute()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-600 hover:from-emerald-400 hover:to-sky-500 text-white font-black text-xs shadow-lg transition">
           ${existingRoute ? '🔗 この路線に機材を統合追加する' : '✈️ この条件で新規路線を開設する'}
         </button>
@@ -4779,14 +5441,17 @@ function confirmAddRoute() {
     return;
   }
 
-  const model = getModel(plane.modelId);
+const model = getModel(plane.modelId);
+  const diffCfg = getDifficultyConfig();
   const newAssignment = {
     planeId: plane.id,
     freq: check.freq,
     fareTier: state.addRouteFareTier || 'std',
     classRatio: { ...state.addRouteClassRatio },
     caTier: state.addRouteCaTier || 1,
-    seatTier: state.addRouteSeatTier || 1
+    seatTier: state.addRouteSeatTier || 1,
+    aggDaysLeft: diffCfg.aggDays,
+    prevMetrics: null
   };
 
   let targetRoute = state.routes.find(r => isSameCityPair(r.origin, r.dest, ap1.code, ap2.code));
@@ -4837,6 +5502,7 @@ function renderScheduleDetailView(panel, rt) {
   const m = estimateRouteMetrics(rt);
   const maxCa = getMaxCaTier();
   const maxSeat = getMaxSeatTier();
+  const aggInfo = getRouteAggregatingInfo(rt);
 
   panel.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-700 shrink-0">
@@ -4846,7 +5512,13 @@ function renderScheduleDetailView(panel, rt) {
           <h3 class="text-sm sm:text-base font-black text-white">
             ${m.valid && m.compCount > 0 ? '⚔️ ' : ''}${escapeHtml(a1?.name || rt.origin)}(${escapeHtml(rt.origin)}) ⇄ ${escapeHtml(a2?.name || rt.dest)}(${escapeHtml(rt.dest)})
           </h3>
-          <div class="text-[11px] text-slate-400">配備機数: ${assigns.length}機統合 ／ 路線合計日次利益: <span class="font-black ${m.valid && m.dailyProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m.valid ? formatMoney(m.dailyProfit, true) : 0} G/日</span></div>
+          <div class="text-[11px] text-slate-400">
+            配備機数: ${assigns.length}機統合 ／ 路線合計日次利益:
+            ${aggInfo.isAggregating
+              ? `<span class="font-black text-amber-300">⏳ 集計中（残${aggInfo.daysLeft}日）</span>`
+              : `<span class="font-black ${m.valid && m.dailyProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m.valid ? formatMoney(m.dailyProfit, true) : 0} G/日</span>`
+            }
+          </div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -4856,7 +5528,12 @@ function renderScheduleDetailView(panel, rt) {
     </div>
 
     <div class="overflow-y-auto flex-1 pr-1 mt-3 space-y-3">
-      ${m.valid && m.compCount > 0 ? `
+      ${m.valid && m.compCount > 0 ? (aggInfo.isAggregating ? `
+        <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-black text-amber-300">⚔️ 競合路線シェア状況</span>
+          <span class="text-[11px] font-bold text-amber-200">⏳ 集計中のためシェア率は非表示です（残${aggInfo.daysLeft}日）</span>
+        </div>
+      ` : `
         <div class="p-2.5 rounded-xl bg-rose-950/35 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-black text-rose-300">⚔️ 競合路線シェア状況</span>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -4866,7 +5543,7 @@ function renderScheduleDetailView(panel, rt) {
             ).join('')}
           </div>
         </div>
-      ` : ''}
+      `) : ''}
 
       <div class="text-xs font-black text-sky-300">🛩️ 配備機材ごとの個別運航・客室設定（全${assigns.length}機）</div>
 
@@ -4875,13 +5552,26 @@ function renderScheduleDetailView(panel, rt) {
         const model = plane ? getModel(plane.modelId) : null;
         const pm = m.perPlane ? m.perPlane[idx] : null;
         const targetId = `rt:${rt.id}:${assign.planeId}`;
+        const isAgg = isAssignmentAggregating(assign);
 
         return `
           <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
               <div>
                 <div class="text-sm font-black text-white">${escapeHtml(plane?.displayName || '機材')} <span class="text-xs text-slate-400 font-normal">(${escapeHtml(model?.size || '')})</span></div>
-                ${pm && pm.valid ? `
+                ${pm && pm.valid ? (isAgg ? `
+                  <div class="text-[11px] text-amber-300 font-bold mt-0.5">
+                    ⏳ 集計中（あと ${assign.aggDaysLeft} 日）｜ 予想コスト <b class="text-rose-300">-${formatMoney(pm.dailyCost)}G/日</b>
+                  </div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">
+                    経費内訳: 燃料 -${formatMoney(pm.fuelCost)}G ／ 機材維持 -${formatMoney(pm.maintCost)}G ／ 着陸料 -${formatMoney(pm.landingCost)}G ／ サービス -${formatMoney(pm.serviceMaintCost)}G
+                  </div>
+                  ${assign.prevMetrics ? `
+                    <div class="text-[10px] text-slate-300 mt-0.5">
+                      変更直前の参考値: 利益 ${formatMoney(assign.prevMetrics.dailyProfit, true)}G / 搭乗率 ${assign.prevMetrics.loadFactor}% / シェア ${assign.prevMetrics.playerSharePct}%
+                    </div>
+                  ` : ''}
+                ` : `
                   <div class="text-[11px] text-slate-300 mt-0.5">
                     搭乗率 <b class="text-sky-300">${pm.loadFactor}%</b> (${pm.totalPax}/${pm.totalCap}席) ｜
                     売上 <b>+${formatMoney(pm.dailyRevenue)}G</b> ｜
@@ -4891,7 +5581,7 @@ function renderScheduleDetailView(panel, rt) {
                   <div class="text-[10px] text-slate-400 mt-0.5">
                     経費内訳: 燃料 -${formatMoney(pm.fuelCost)}G ／ 機材維持 -${formatMoney(pm.maintCost)}G ／ 着陸料 -${formatMoney(pm.landingCost)}G ／ サービス -${formatMoney(pm.serviceMaintCost)}G
                   </div>
-                ` : `<div class="text-[11px] text-rose-400">${escapeHtml(pm?.error || '運航不可')}</div>`}
+                `) : `<div class="text-[11px] text-rose-400">${escapeHtml(pm?.error || '運航不可')}</div>`}
               </div>
               <button onclick="removePlaneFromRoute('${rt.id}', '${assign.planeId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/80 border border-slate-600 text-rose-300 text-xs font-bold">
                 この機体を外す
@@ -4953,7 +5643,10 @@ function updateRouteAssignmentField(routeId, planeId, field, value) {
   const assigns = normalizeRouteAssignments(rt);
   const item = assigns.find(a => a.planeId === planeId);
   if (!item) return;
+  if (item[field] === value) return;
+  const prev = estimateSingleAssignmentMetrics(rt.origin, rt.dest, item, assigns.length);
   item[field] = value;
+  markAssignmentAggregating(rt, item, prev);
   updateHud();
   renderActiveTab();
 }
@@ -5053,7 +5746,9 @@ function renderGarageTab(panel) {
 
     <div class="mt-2 mb-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 shrink-0">
       <input id="garageSearchInput" type="text" value="${escapeHtml(state.garageSearchQuery || '')}"
-        oninput="state.garageSearchQuery = this.value; renderActiveTab();"
+        oncompositionstart="isImeComposing = true;"
+        oncompositionend="isImeComposing = false; state.garageSearchQuery = this.value; renderActiveTab();"
+        oninput="state.garageSearchQuery = this.value; if (!isImeComposing && !(event && event.isComposing)) renderActiveTab();"
         placeholder="🔍 機材名・機体タイプで検索"
         class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white" />
       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -5553,6 +6248,7 @@ function buyoutRival(rivalId) {
       if (ap.ownerId === rival.id) {
         ap.ownerId = 'player';
         ap.isPrivate = true;
+        ap.buyoutCount = (ap.buyoutCount || 0) + 1;
       }
     }
   });
@@ -5564,12 +6260,12 @@ function buyoutRival(rivalId) {
     if (home) home.hangars = getSafeAirportHangars(home) + (state.fleet.length + incomingPlanes.length - totalHangars);
   }
 
-  const planeIdMap = {};
+  const planeIdMap = new Map();
+  const acquiredPlanes = [];
   incomingPlanes.forEach((rp, idx) => {
     const m = getModel(rp.modelId);
     const newId = 'p_ma_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5);
-    planeIdMap[rp.id] = newId;
-    state.fleet.push({
+    const newPlane = {
       id: newId,
       modelId: m.id,
       displayName: `${state.fleet.length + 1}号機 (${m.name}・旧${rival.name})`,
@@ -5577,31 +6273,43 @@ function buyoutRival(rivalId) {
       leaseDaysLeft: 0,
       ageDays: rp.ageDays || 180,
       assignedRouteId: null
-    });
+    };
+    if (rp.id) planeIdMap.set(rp.id, newId);
+    acquiredPlanes.push(newPlane);
+    state.fleet.push(newPlane);
   });
+
+  const canPlaneFlyRoute = (planeObj, a1, a2) => {
+    if (!planeObj || !a1 || !a2 || a1.code === a2.code) return false;
+    const m = getModel(planeObj.modelId);
+    if (!m) return false;
+    if (calcDistanceKm(a1, a2) > m.range) return false;
+    if (Math.min(a1.runway, a2.runway) < m.runway) return false;
+    if (!m.noiseOk && (a1.noiseStrict || a2.noiseStrict)) return false;
+    return true;
+  };
 
   const incomingRoutes = Array.isArray(rival.activeRoutes) && rival.activeRoutes.length > 0
     ? rival.activeRoutes
     : (rival.routes || []).map(([o, d], idx) => ({ origin: o, dest: d, planeId: incomingPlanes[idx]?.id }));
 
   let absorbedRouteCount = 0;
-  incomingRoutes.forEach(rr => {
+  incomingRoutes.forEach((rr, idx) => {
     const a1 = getAirport(rr.origin);
     const a2 = getAirport(rr.dest);
-    if (!a1 || !a2) return;
+    if (!a1 || !a2 || a1.code === a2.code) return;
 
-    let mappedPlaneId = rr.planeId ? planeIdMap[rr.planeId] : null;
-    if (!mappedPlaneId) {
-      const freeNew = state.fleet.find(p => p.id.startsWith('p_ma_') && !p.assignedRouteId);
-      if (freeNew) mappedPlaneId = freeNew.id;
+    let candidatePlane = (rr.planeId && planeIdMap.has(rr.planeId))
+      ? acquiredPlanes.find(p => p.id === planeIdMap.get(rr.planeId))
+      : null;
+
+    if (!candidatePlane || candidatePlane.assignedRouteId || !canPlaneFlyRoute(candidatePlane, a1, a2)) {
+      candidatePlane = acquiredPlanes.find(p => !p.assignedRouteId && canPlaneFlyRoute(p, a1, a2)) || null;
     }
-    if (!mappedPlaneId) return;
-
-    const newPlane = state.fleet.find(p => p.id === mappedPlaneId);
-    if (!newPlane) return;
+    if (!candidatePlane) return;
 
     const assignObj = {
-      planeId: newPlane.id,
+      planeId: candidatePlane.id,
       freq: 1,
       fareTier: 'std',
       classRatio: { eco: 80, biz: 15, first: 5 },
@@ -5609,20 +6317,20 @@ function buyoutRival(rivalId) {
       seatTier: 1
     };
 
-    let existingRt = state.routes.find(r => isSameCityPair(r.origin, r.dest, a1.code, a2.code));
+    const existingRt = state.routes.find(r => isSameCityPair(r.origin, r.dest, a1.code, a2.code));
     if (existingRt) {
       normalizeRouteAssignments(existingRt).push(assignObj);
-      newPlane.assignedRouteId = existingRt.id;
+      candidatePlane.assignedRouteId = existingRt.id;
     } else {
-      const rtId = 'rt_ma_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      const rtId = 'rt_ma_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5);
       state.routes.push({
         id: rtId,
         origin: a1.code,
         dest: a2.code,
-        planeId: newPlane.id,
+        planeId: candidatePlane.id,
         assignments: [assignObj]
       });
-      newPlane.assignedRouteId = rtId;
+      candidatePlane.assignedRouteId = rtId;
     }
     absorbedRouteCount++;
   });
@@ -5637,7 +6345,8 @@ function buyoutRival(rivalId) {
 
 function renderNewsTab(panel) {
   const econ = getEconomyMultipliers();
-  const hist = (state.economy?.history || []).slice(-16);
+  const newsInterval = state.chartIntervalNews || 'day';
+  const newsBars = aggregateHistorySeries(state.economy?.history || [], newsInterval, 24, 'economy');
   const feed = state.economy?.newsFeed || [];
 
   panel.innerHTML = `
@@ -5675,26 +6384,31 @@ function renderNewsTab(panel) {
         </div>
       </div>
 
-      ${hist.length > 1 ? `
-        <div class="p-3 rounded-2xl bg-slate-900/85 border border-slate-700">
-          <div class="text-xs font-black text-slate-200 mb-2">📊 景気指数（水色）・原油価格（橙色）推移</div>
-          <div class="grid grid-cols-8 sm:grid-cols-16 gap-1 items-end h-24">
-            ${hist.map(h => {
-              const idxH = Math.max(10, Math.min(76, Math.round(((h.economyIndex - 50) / 100) * 76)));
-              const oilH = Math.max(10, Math.min(76, Math.round(((h.oilPrice - 30) / 130) * 76)));
-              return `
-                <div class="flex flex-col items-center gap-1" title="${h.dayLabel}: 景気${h.economyIndex}pt / 原油$${h.oilPrice}">
-                  <div class="flex items-end gap-0.5 h-20">
-                    <div style="height:${idxH}px" class="w-1.5 bg-sky-400 rounded-t"></div>
-                    <div style="height:${oilH}px" class="w-1.5 bg-amber-400 rounded-t"></div>
-                  </div>
-                  <span class="text-[8px] text-slate-400">${escapeHtml(h.dayLabel)}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
+      <div class="p-3 rounded-2xl bg-slate-900/85 border border-slate-700 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="text-xs font-black text-slate-200">📊 景気指数（水色）・原油価格（橙色）推移（最大24本）</div>
+          ${renderIntervalButtons('chartIntervalNews', newsInterval)}
         </div>
-      ` : ''}
+        ${newsBars.length <= 1 ? `<div class="text-xs text-slate-400 py-4 text-center">データ蓄積中...</div>` : `
+          <div class="overflow-x-auto pb-1">
+            <div class="flex items-end gap-1.5 min-w-fit pt-1">
+              ${newsBars.map(h => {
+                const idxH = Math.max(6, Math.min(80, Math.round(((h.economyIndex - 50) / 110) * 80)));
+                const oilH = Math.max(6, Math.min(80, Math.round(((h.oilPrice - 30) / 145) * 80)));
+                return `
+                  <div class="flex flex-col items-center shrink-0 w-7" title="${escapeHtml(h.label)}: 景気${h.economyIndex}pt / 原油$${h.oilPrice}">
+                    <div class="flex items-end gap-0.5 h-[84px]">
+                      <div style="height:${idxH}px" class="w-2 bg-sky-400 rounded-t"></div>
+                      <div style="height:${oilH}px" class="w-2 bg-amber-400 rounded-t"></div>
+                    </div>
+                    <span class="text-[8px] text-slate-400 mt-1 whitespace-nowrap">${escapeHtml(h.label)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `}
+      </div>
 
       <div class="space-y-2">
         <div class="text-xs font-black text-slate-300">🗞️ 最新航空・経済ニュース一覧</div>
@@ -5727,7 +6441,8 @@ function renderNewsTab(panel) {
  */
 function buildSerializableSnapshot() {
   return {
-    version: 3,
+    version: 4,
+    appVersion: APP_VERSION,
     savedAt: new Date().toLocaleString('ja-JP'),
     companyName: state.companyName,
     homeAirportCode: state.homeAirportCode,
@@ -5737,6 +6452,8 @@ function buildSerializableSnapshot() {
     loan: Number(state.loan) || 0,
     totalHours: Math.max(0, Math.floor(Number(state.totalHours) || 8)),
     showRivalRoutes: !!state.showRivalRoutes,
+    chartIntervalFinance: state.chartIntervalFinance || 'day',
+    chartIntervalNews: state.chartIntervalNews || 'day',
     airports: state.airports.map(a => ({
       code: a.code,
       runway: a.runway,
@@ -5826,11 +6543,14 @@ function applyLoadedSnapshot(snap) {
     }
   }
 
-  if (Array.isArray(snap.routes)) {
+if (Array.isArray(snap.routes)) {
     base.routes = snap.routes.map((rt, idx) => {
       const copy = deepClone(rt);
       if (!copy.id) copy.id = `rt_restored_${idx}`;
-      normalizeRouteAssignments(copy);
+      normalizeRouteAssignments(copy).forEach(a => {
+        a.aggDaysLeft = Math.max(0, Math.floor(Number(a.aggDaysLeft) || 0));
+        a.prevMetrics = (a.prevMetrics && typeof a.prevMetrics === 'object') ? deepClone(a.prevMetrics) : null;
+      });
       return copy;
     });
   }
@@ -5848,7 +6568,17 @@ function applyLoadedSnapshot(snap) {
   base.routes = base.routes.filter(rt => rt.assignments.length > 0);
 
   if (snap.upgrades) base.upgrades = { ...base.upgrades, ...snap.upgrades };
-  if (snap.economy) base.economy = deepClone(snap.economy);
+  if (snap.economy) {
+    base.economy = deepClone(snap.economy);
+    if (!Array.isArray(base.economy.history)) base.economy.history = [];
+    if (!Array.isArray(base.economy.newsFeed)) base.economy.newsFeed = [];
+    if (!base.economy.trend || typeof base.economy.trend.nextTrendDay !== 'number') {
+      base.economy.trend = createInitialEconomyTrend(getDateInfo(base.totalHours).totalDays);
+    }
+  }
+  const validIntervals = new Set(['day', 'week', 'month', 'year']);
+  base.chartIntervalFinance = validIntervals.has(snap.chartIntervalFinance) ? snap.chartIntervalFinance : 'day';
+  base.chartIntervalNews = validIntervals.has(snap.chartIntervalNews) ? snap.chartIntervalNews : 'day';
   if (Array.isArray(snap.rumors)) base.rumors = deepClone(snap.rumors);
   if (Array.isArray(snap.financeHistory)) base.financeHistory = deepClone(snap.financeHistory);
   if (Array.isArray(snap.usedMarketPool)) base.usedMarketPool = deepClone(snap.usedMarketPool);
@@ -5859,10 +6589,202 @@ function applyLoadedSnapshot(snap) {
   focusHomeAirport();
 }
 
-function saveGameToSlot(slotKey, isAuto = false) {
+// ★ Supabase プロジェクト作成後にご自身の値を設定してください
+const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+const supabaseClient = (window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_PROJECT_ID'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+const authState = {
+  user: null,
+  publicId: null, // 8桁英数字ID（ゲストは null）
+  worlds: [],     // 最大10件
+  activeWorldSlot: 1
+};
+
+function generate8CharAccountId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let id = '';
+  const arr = new Uint8Array(8);
+  crypto.getRandomValues(arr);
+  for (let i = 0; i < 8; i++) id += chars[arr[i] % chars.length];
+  return id;
+}
+
+function toPseudoEmail(publicId) {
+  return `${String(publicId).trim().toLowerCase()}@csky.invalid`;
+}
+
+function safeParseLocalSnapshot(key) {
   try {
-    const snap = buildSerializableSnapshot();
-    localStorage.setItem(slotKey, JSON.stringify(snap));
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function updateAccountBadges() {
+  const badge = document.getElementById('titleAccountBadge');
+  if (!badge) return;
+  if (authState.user && authState.publicId) {
+    badge.textContent = `ログイン中 ID: ${authState.publicId} ｜ ワールド ${authState.worlds.length}/10`;
+    badge.className = 'mb-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[11px] font-bold text-emerald-300';
+  } else {
+    badge.textContent = 'モード: ゲスト（ローカル保存・ID未発行）';
+    badge.className = 'mb-2 px-3 py-1 rounded-full bg-slate-900/85 border border-slate-700 text-[11px] font-bold text-slate-300';
+  }
+}
+
+async function fetchMyWorlds() {
+  if (!supabaseClient || !authState.user) {
+    authState.worlds = [];
+    updateAccountBadges();
+    return [];
+  }
+  const { data, error } = await supabaseClient
+    .from('worlds')
+    .select('*')
+    .eq('user_id', authState.user.id)
+    .order('world_slot', { ascending: true });
+  if (error) throw error;
+  authState.worlds = data || [];
+  updateAccountBadges();
+  return authState.worlds;
+}
+
+async function signUpNewAccount() {
+  if (!supabaseClient) return showToast('Supabase接続情報が未設定です', 'error');
+  const pw = (document.getElementById('authPwInput')?.value || '').trim();
+  if (pw.length < 6) return showToast('パスワードは6文字以上で入力してください', 'warn');
+
+  const publicId = generate8CharAccountId();
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: toPseudoEmail(publicId),
+    password: pw
+  });
+  if (error || !data?.user) return showToast('登録失敗: ' + (error?.message || '不明'), 'error');
+
+  const { error: accErr } = await supabaseClient.from('accounts').insert({
+    user_id: data.user.id,
+    public_id: publicId
+  });
+  if (accErr) return showToast('ID発行保存エラー: ' + accErr.message, 'error');
+
+  authState.user = data.user;
+  authState.publicId = publicId;
+
+  // ゲスト時のローカルワールドがあればワールド1として自動引き継ぎ
+  const parsedAuto = safeParseLocalSnapshot(AUTOSAVE_SLOT_KEY);
+  const parsedM1 = safeParseLocalSnapshot(SAVE_STORAGE_PREFIX + '1');
+  const parsedM2 = safeParseLocalSnapshot(SAVE_STORAGE_PREFIX + '2');
+  const parsedM3 = safeParseLocalSnapshot(SAVE_STORAGE_PREFIX + '3');
+  if (parsedAuto || parsedM1 || parsedM2 || parsedM3) {
+    await supabaseClient.from('worlds').upsert({
+      user_id: data.user.id,
+      world_slot: 1,
+      world_name: (parsedAuto?.companyName || state.companyName || '引き継ぎワールド').slice(0, 24),
+      auto_snapshot: parsedAuto,
+      manual_1: parsedM1,
+      manual_2: parsedM2,
+      manual_3: parsedM3
+    }, { onConflict: 'user_id,world_slot' });
+    authState.activeWorldSlot = 1;
+    showToast(`✅ ID ${publicId} で登録し、ゲストのデータをワールド1へ引き継ぎました！`, 'success');
+  } else {
+    showToast(`✅ アカウント作成完了！あなたのID: ${publicId}（必ず控えてください）`, 'success');
+  }
+
+  await fetchMyWorlds();
+  renderSaveModal();
+}
+
+async function signInAccount() {
+  if (!supabaseClient) return showToast('Supabase接続情報が未設定です', 'error');
+  const id = (document.getElementById('authIdInput')?.value || '').trim().toUpperCase();
+  const pw = (document.getElementById('authPwInput')?.value || '').trim();
+  if (!/^[A-Z0-9]{8}$/.test(id)) return showToast('8桁英数字IDを正しく入力してください', 'warn');
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: toPseudoEmail(id),
+    password: pw
+  });
+  if (error || !data?.user) return showToast('ログイン失敗: IDまたはパスワードが違います', 'error');
+
+  authState.user = data.user;
+  authState.publicId = id;
+  await fetchMyWorlds();
+  showToast(`🔑 ID ${id} でログインしました`, 'success');
+  renderSaveModal();
+}
+
+async function signOutAccount() {
+  if (supabaseClient) await supabaseClient.auth.signOut();
+  authState.user = null;
+  authState.publicId = null;
+  authState.worlds = [];
+  updateAccountBadges();
+  showToast('ログアウトしました（ゲストモード）', 'info');
+  renderSaveModal();
+}
+
+async function saveWorldSlotCloud(worldSlot, slotField, isAuto = false) {
+  if (!supabaseClient || !authState.user) return false;
+  if (worldSlot < 1 || worldSlot > 10) return false;
+  const snap = buildSerializableSnapshot();
+  const existing = authState.worlds.find(w => w.world_slot === worldSlot) || {};
+  const payload = {
+    user_id: authState.user.id,
+    world_slot: worldSlot,
+    world_name: String(snap.companyName || existing.world_name || `ワールド${worldSlot}`).slice(0, 24),
+    auto_snapshot: slotField === 'auto_snapshot' ? snap : (existing.auto_snapshot || null),
+    manual_1: slotField === 'manual_1' ? snap : (existing.manual_1 || null),
+    manual_2: slotField === 'manual_2' ? snap : (existing.manual_2 || null),
+    manual_3: slotField === 'manual_3' ? snap : (existing.manual_3 || null)
+  };
+  const { error } = await supabaseClient.from('worlds').upsert(payload, { onConflict: 'user_id,world_slot' });
+  if (error) {
+    if (!isAuto) showToast('クラウド保存失敗: ' + error.message, 'error');
+    return false;
+  }
+  await fetchMyWorlds();
+  if (isAuto) {
+    const badge = document.getElementById('autoSaveBadge');
+    if (badge) { badge.style.opacity = '1'; setTimeout(() => { badge.style.opacity = '0'; }, 1800); }
+  } else {
+    showToast(`☁️ ワールド${worldSlot} に保存しました`, 'success');
+    renderSaveModal();
+  }
+  return true;
+}
+
+function loadWorldSlotCloud(worldSlot, slotField) {
+  const w = authState.worlds.find(x => x.world_slot === worldSlot);
+  const snap = w ? w[slotField] : null;
+  if (!snap) return showToast('保存データがありません', 'warn');
+  authState.activeWorldSlot = worldSlot;
+  applyLoadedSnapshot(snap);
+  closeSaveModal();
+  hideTitleScreen();
+  closeTab();
+  showToast(`📂 ワールド${worldSlot} をロードしました`, 'success');
+}
+
+function saveGameToSlot(slotKey, isAuto = false) {
+  if (authState.user && supabaseClient) {
+    const map = {
+      [AUTOSAVE_SLOT_KEY]: 'auto_snapshot',
+      [SAVE_STORAGE_PREFIX + '1']: 'manual_1',
+      [SAVE_STORAGE_PREFIX + '2']: 'manual_2',
+      [SAVE_STORAGE_PREFIX + '3']: 'manual_3'
+    };
+    saveWorldSlotCloud(authState.activeWorldSlot || 1, map[slotKey] || 'auto_snapshot', isAuto);
+    return;
+  }
+  try {
+    localStorage.setItem(slotKey, JSON.stringify(buildSerializableSnapshot()));
     if (isAuto) {
       const badge = document.getElementById('autoSaveBadge');
       if (badge) {
@@ -5898,55 +6820,6 @@ function loadGameFromSlot(slotKey) {
   }
 }
 
-function generateTransferCode() {
-  try {
-    const json = JSON.stringify(buildSerializableSnapshot());
-    const bytes = new TextEncoder().encode(json);
-    let bin = '';
-    bytes.forEach(b => { bin += String.fromCharCode(b); });
-    return 'CSKY1:' + btoa(bin);
-  } catch (e) {
-    return '';
-  }
-}
-
-function importTransferCode() {
-  const input = document.getElementById('transferCodeInput');
-  if (!input) return;
-  const raw = input.value.trim();
-  if (!raw.startsWith('CSKY1:')) {
-    showToast('正しい引き継ぎコード（CSKY1:...）を入力してください', 'error');
-    return;
-  }
-  try {
-    const b64 = raw.slice(6);
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const json = new TextDecoder().decode(bytes);
-    const snap = JSON.parse(json);
-    applyLoadedSnapshot(snap);
-    closeSaveModal();
-    hideTitleScreen();
-    closeTab();
-    showToast('🔑 引き継ぎコードからデータを復元しました！', 'success');
-  } catch (e) {
-    showToast('引き継ぎコードの解析に失敗しました', 'error');
-  }
-}
-
-function copyTransferCodeToClipboard() {
-  const area = document.getElementById('transferCodeExportArea');
-  if (!area) return;
-  area.select();
-  try {
-    document.execCommand('copy');
-    showToast('📋 引き継ぎコードをクリップボードにコピーしました', 'success');
-  } catch (e) {
-    showToast('テキストを選択してコピーしてください', 'info');
-  }
-}
-
 function openSaveModal() {
   renderSaveModal();
   const modal = document.getElementById('saveModal');
@@ -5962,6 +6835,8 @@ function renderSaveModal() {
   const content = document.getElementById('saveModalContent');
   if (!content) return;
 
+  const isLoggedIn = !!(authState.user && supabaseClient);
+
   const slots = [
     { key: AUTOSAVE_SLOT_KEY, label: 'オートセーブスロット', canSave: false },
     { key: SAVE_STORAGE_PREFIX + '1', label: '手動セーブスロット 1', canSave: true },
@@ -5969,13 +6844,122 @@ function renderSaveModal() {
     { key: SAVE_STORAGE_PREFIX + '3', label: '手動セーブスロット 3', canSave: true }
   ];
 
-  const code = generateTransferCode();
+  let mainBodyHtml = '';
+
+  if (isLoggedIn) {
+    const cloudFields = [
+      { key: 'auto_snapshot', label: 'オートセーブ', canSave: false },
+      { key: 'manual_1', label: '手動スロット 1', canSave: true },
+      { key: 'manual_2', label: '手動スロット 2', canSave: true },
+      { key: 'manual_3', label: '手動スロット 3', canSave: true }
+    ];
+
+    let worldsHtml = '';
+    for (let slot = 1; slot <= 10; slot++) {
+      const w = authState.worlds.find(x => x.world_slot === slot);
+      const isActive = authState.activeWorldSlot === slot;
+      const worldTitle = w ? (w.world_name || `ワールド ${slot}`) : '（空きワールド）';
+      const hasData = !!(w && (w.auto_snapshot || w.manual_1 || w.manual_2 || w.manual_3));
+
+      let fieldsHtml = '';
+      for (const f of cloudFields) {
+        const meta = w ? w[f.key] : null;
+        const dInfo = meta ? getDateInfo(meta.totalHours) : null;
+        fieldsHtml += `
+          <div class="p-2 rounded-lg bg-slate-950/75 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-sky-300">${escapeHtml(f.label)}</div>
+              ${meta ? `
+                <div class="text-[11px] font-bold text-white">${escapeHtml(meta.companyName || 'CAPITALIST SKY')} ｜ ${escapeHtml(dInfo.shortDate)} ｜ 資金 ${formatMoney(meta.cash)}G</div>
+                <div class="text-[10px] text-slate-400">保有機材 ${(meta.fleet || []).length}機 ／ 保存: ${escapeHtml(meta.savedAt || '')}</div>
+              ` : `<div class="text-[10px] text-slate-500">（データなし）</div>`}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${f.canSave ? `<button data-se="sys" onclick="saveWorldSlotCloud(${slot}, '${f.key}', false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black">保存</button>` : ''}
+              ${meta ? `<button data-se="sys" onclick="loadWorldSlotCloud(${slot}, '${f.key}')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black">ロード</button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      worldsHtml += `
+        <details ${hasData || isActive ? 'open' : ''} class="rounded-xl bg-slate-900/90 border ${isActive ? 'border-emerald-500/60' : 'border-slate-700'} p-2.5">
+          <summary class="cursor-pointer flex items-center justify-between gap-2 list-none">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black ${hasData ? 'text-white' : 'text-slate-400'}">ワールド ${slot}：${escapeHtml(worldTitle)}</span>
+              ${isActive ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">選択中</span>` : ''}
+            </div>
+            <span class="text-[10px] text-slate-400">${hasData ? '開く/閉じる' : '新規保存可'}</span>
+          </summary>
+          <div class="mt-2 space-y-1.5">${fieldsHtml}</div>
+        </details>
+      `;
+    }
+
+    mainBodyHtml = `
+      <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-black text-emerald-300">☁️ ログイン中 ID: ${escapeHtml(authState.publicId || '--------')}</div>
+          <div class="text-[10px] text-slate-300 mt-0.5">ワールド保存数: ${authState.worlds.length} / 10（現在の保存先: ワールド ${authState.activeWorldSlot || 1}）</div>
+        </div>
+        <button data-se="sys" onclick="signOutAccount()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">ログアウト</button>
+      </div>
+      <div class="space-y-2">${worldsHtml}</div>
+    `;
+  } else {
+    let localSlotsHtml = '';
+    for (const s of slots) {
+      let meta = null;
+      try {
+        const raw = localStorage.getItem(s.key);
+        if (raw) meta = JSON.parse(raw);
+      } catch (e) {}
+      const dInfo = meta ? getDateInfo(meta.totalHours) : null;
+      localSlotsHtml += `
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-black text-sky-300">${escapeHtml(s.label)}</div>
+            ${meta ? `
+              <div class="text-xs font-bold text-white mt-0.5">${escapeHtml(meta.companyName || 'CAPITALIST SKY')} ｜ ${escapeHtml(dInfo.shortDate)} ｜ 資金 ${formatMoney(meta.cash)}G</div>
+              <div class="text-[10px] text-slate-400">保有機材 ${(meta.fleet || []).length}機 ／ 保存日時: ${escapeHtml(meta.savedAt || '')}</div>
+            ` : `<div class="text-xs text-slate-500 mt-0.5">（空きスロット）</div>`}
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${s.canSave ? `<button data-se="sys" onclick="saveGameToSlot('${s.key}', false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">上書き保存</button>` : ''}
+            ${meta ? `<button data-se="sys" onclick="loadGameFromSlot('${s.key}')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">ロード</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    mainBodyHtml = `
+      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2">
+        <div class="text-xs font-black text-amber-300">👤 アカウント登録・ログイン（クラウド保存／最大10ワールド）</div>
+        <div class="text-[10px] text-slate-400">
+          ${supabaseClient
+            ? '新規作成すると8桁英数字IDを自動発行し、現在のゲストデータがあればワールド1へ引き継ぎます。'
+            : '※Supabase接続情報（SUPABASE_URL / ANON_KEY）が未設定のため、現在はゲスト保存モードです。'}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          <input id="authIdInput" type="text" maxlength="8" placeholder="ログイン用 8桁ID（新規は空欄でOK）" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white uppercase" />
+          <input id="authPwInput" type="password" placeholder="パスワード（6文字以上）" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-se="sys" onclick="signUpNewAccount()" class="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">新規ID発行＆登録</button>
+          <button data-se="sys" onclick="signInAccount()" class="flex-1 py-1.5 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">IDでログイン</button>
+        </div>
+      </div>
+
+      <div class="text-[11px] font-bold text-slate-300 pt-1">💾 ゲスト用ローカル保存（この端末のみ）</div>
+      <div class="space-y-2">${localSlotsHtml}</div>
+    `;
+  }
 
   content.innerHTML = `
     <div class="flex items-center justify-between pb-2.5 border-b border-slate-700 shrink-0">
       <div class="flex items-center gap-2">
-        <span class="text-xl">💾</span>
-        <h3 class="text-base sm:text-lg font-black text-white">セーブ・ロード・引き継ぎコード</h3>
+        <span class="text-xl">👤</span>
+        <h3 class="text-base sm:text-lg font-black text-white">アカウント / ワールド管理</h3>
       </div>
       <div class="flex items-center gap-2">
         <button data-se="sys" onclick="returnToTitleScreen()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-bold">🏠 タイトルへ</button>
@@ -5984,43 +6968,7 @@ function renderSaveModal() {
     </div>
 
     <div class="overflow-y-auto flex-1 pr-1 mt-3 space-y-3">
-      <div class="space-y-2">
-        ${slots.map(s => {
-          let meta = null;
-          try {
-            const raw = localStorage.getItem(s.key);
-            if (raw) meta = JSON.parse(raw);
-          } catch (e) {}
-          const dInfo = meta ? getDateInfo(meta.totalHours) : null;
-          return `
-            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-black text-sky-300">${escapeHtml(s.label)}</div>
-                ${meta ? `
-                  <div class="text-xs font-bold text-white mt-0.5">${escapeHtml(meta.companyName || 'CAPITALIST SKY')} ｜ ${escapeHtml(dInfo.shortDate)} ｜ 資金 ${formatMoney(meta.cash)}G</div>
-                  <div class="text-[10px] text-slate-400">保有機材 ${(meta.fleet || []).length}機 ／ 保存日時: ${escapeHtml(meta.savedAt || '')}</div>
-                ` : `<div class="text-xs text-slate-500 mt-0.5">（空きスロット）</div>`}
-              </div>
-              <div class="flex items-center gap-1.5">
-                ${s.canSave ? `<button data-se="sys" onclick="saveGameToSlot('${s.key}', false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">上書き保存</button>` : ''}
-                ${meta ? `<button data-se="sys" onclick="loadGameFromSlot('${s.key}')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">ロード</button>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-
-      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2">
-        <div class="text-xs font-black text-amber-300">🔑 引き継ぎコード（書き出し・復元）</div>
-        <div class="flex gap-1.5">
-          <input id="transferCodeExportArea" type="text" readonly value="${escapeHtml(code)}" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300" />
-          <button data-se="sys" onclick="copyTransferCodeToClipboard()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold">コピー</button>
-        </div>
-        <div class="flex gap-1.5">
-          <input id="transferCodeInput" type="text" placeholder="CSKY1:... を貼り付けて復元" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white" />
-          <button data-se="sys" onclick="importTransferCode()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">コード復元</button>
-        </div>
-      </div>
+      ${mainBodyHtml}
     </div>
   `;
 }
